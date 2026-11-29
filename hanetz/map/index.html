@@ -28,7 +28,7 @@ dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
 .mono{font-family:var(--mono);font-size:13px}
 a{color:var(--accent)}
 .btnlink{display:inline-block;font-size:13px;font-weight:600;padding:8px 12px;border-radius:4px;background:var(--accent);color:var(--panel);text-decoration:none}
-#selnote{margin:12px 0 0;color:var(--fg)}
+#selnote{margin:0 0 10px;color:var(--fg);font-size:15px;line-height:1.45}.callout{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;background:var(--accent-soft)}.callout .row{margin:0!important}
 .badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:var(--panel);font-weight:600;font-size:12px;padding:0 6px}
 svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:10px}
@@ -60,8 +60,8 @@ details summary{cursor:pointer;font-weight:500}
       <dt>Versus reference</dt><dd id="gain"></dd>
       <dt>Versus flat horizon</dt><dd id="flat"></dd>
     </dl>
-    <p class="status" id="selnote" hidden></p>
-    <div class="row" style="margin:14px 0 0"><a class="btnlink" id="calc" href="/hanetz">Open this day in the calculator</a><button id="backauto" type="button" hidden>Back to the earliest point</button></div>
+    <div class="callout"><p class="status" id="selnote" hidden></p>
+    <div class="row" style="margin:14px 0 0"><a class="btnlink" id="calc" href="/hanetz">Open this day in the calculator</a><button id="backauto" type="button" hidden>Back to the earliest point</button></div></div>
   </div>
   <p class="status" id="oor" hidden>This schedule covers 19 November 2026 through 18 November 2027.</p>
 </section>
@@ -373,7 +373,7 @@ function show(n,pick){var out=document.getElementById('out'),oor=document.getEle
  document.getElementById('flat').textContent=df==null?'not available':(dur(df)+(df>=0?' later':' earlier')+' than a level horizon at the same point');
  var note=document.getElementById('selnote'),back=document.getElementById('backauto');
  if(byHand){var dd=(t-RA[n].ms)/1000;note.hidden=false;back.hidden=false;
-  note.textContent='You picked point '+L(idx)+'. On this day it is '+dur(dd)+(dd>=0?' later':' earlier')+' than the schedule’s point, '+L(a)+' ('+tm(RA[n].ms)+').';}
+  note.innerHTML='You picked point '+L(idx)+'. On this day it is <b>'+dur(dd)+(dd>=0?' later':' earlier')+'</b> than the schedule’s point, '+L(a)+' ('+tm(RA[n].ms)+').';}
  else{note.hidden=true;back.hidden=true;}
  var href='/hanetz?date='+iso(n)+(byHand?'&point='+L(idx):'');
  document.getElementById('calc').href=href;document.getElementById('calcTop').href='/hanetz?date='+iso(n);
