@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shkia, day by day: Ramat Shlomo</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f6f1e7;--panel:#fffdf8;--fg:#1d1a14;--muted:#6b6457;--line:#d9d2c4;--accent:#a5531b;--accent-soft:#f3e3d4;--ref:#1f5f7a;--sk:#5b3f99;
+--display:"Fraunces",Georgia,serif;--body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1e1b16;--fg:#ece6da;--muted:#a39b8c;--line:#3a352c;--accent:#e08a4a;--accent-soft:#3a2616;--ref:#6fb3d1;--sk:#b49be0;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);font-size:15px;line-height:1.45;padding:20px 16px 48px}
+.wrap{max-width:1120px;margin:0 auto;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.full{grid-column:1/-1}}
+header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 16px}
+h1{font-family:var(--display);font-weight:500;font-size:28px;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px}
+h2{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:0 0 10px;font-weight:600}
+.big{font-family:var(--display);font-weight:600;font-size:56px;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+input[type=date]{font:inherit;font-family:var(--mono);padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg)}
+button{font:inherit;font-size:13px;font-weight:500;padding:7px 11px;border:1px solid var(--line);border-radius:4px;background:var(--panel);color:var(--fg);cursor:pointer}
+button:hover{border-color:var(--accent)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0 0;font-size:14px}
+dt{color:var(--muted)}dd{margin:0;font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:13px}
+a{color:var(--accent)}
+.btnlink{display:inline-block;font-size:13px;font-weight:600;padding:8px 12px;border-radius:4px;background:var(--accent);color:var(--panel);text-decoration:none}
+#selnote{margin:0 0 10px;color:var(--fg);font-size:15px;line-height:1.45}.skline{margin:14px 0 0;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;line-height:1.5}.callout{margin:14px 0 0;padding:12px 14px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:6px;background:var(--accent-soft)}.callout .row{margin:0!important}
+.badge{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:11px;background:var(--accent);color:var(--panel);font-weight:600;font-size:12px;padding:0 6px}
+svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:5px;vertical-align:-2px;border:1px solid var(--line)}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-weight:600;color:var(--muted);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:6px 10px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:6px 10px 6px 0;border-bottom:1px solid var(--line);white-space:nowrap}
+tr.now td{background:var(--accent-soft)}
+tbody tr{cursor:pointer}
+details summary{cursor:pointer;font-weight:500}
+.note p{margin:0 0 10px;font-size:14px;max-width:75ch}
+.status{font-size:13px;color:var(--muted)}
+.badge{background:var(--sk)}.mid{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}.nowbox{margin:0 0 14px;padding:10px 12px;border:1px solid var(--line);border-left:4px solid var(--sk);border-radius:6px}a{color:var(--sk)}
+</style></head><body>
+<div class="wrap">
+<header class="full"><h1>Shkia, day by day</h1><span class="tag">Ramat Shlomo &middot; <a href="/hanetz">netz calculator</a> &middot; <a href="/hanetz/map">netz map</a> &middot; <a href="/hanetz/explore">explore any town</a></span></header>
+
+<section class="panel">
+  <div class="nowbox"><div class="tag">Until shkia</div><div class="mid" id="left">--:--:--</div><div class="sub" id="leftAt"></div></div>
+  <h2>Pick a day</h2>
+  <div class="row"><button id="prev" type="button" aria-label="Previous day">&larr;</button><input type="date" id="date" min="2026-11-19" max="2027-11-18"><button id="next" type="button" aria-label="Next day">&rarr;</button><button id="today" type="button">Today</button></div>
+  <div id="out">
+    <div class="tag" id="dlabel"></div>
+    <div class="big" id="time"></div>
+    <div class="sub">last sliver of the sun, Israel clock time, at the latest spot in the built area, area <span class="badge" id="area"></span></div>
+    <dl>
+      <dt>Stand at</dt><dd><span class="mono" id="coords"></span> &middot; <a id="gmap" href="#" target="_blank" rel="noopener">open in Google Maps</a></dd>
+      <dt>Ground height</dt><dd id="elev"></dd>
+      <dt>Sun sets at</dt><dd id="az"></dd>
+      <dt>Behind</dt><dd id="behind"></dd>
+      <dt>Calendar sunset</dt><dd id="cal"></dd>
+      <dt>Air</dt><dd id="air"></dd>
+    </dl>
+  </div>
+  <p class="status" id="oor" hidden>This schedule covers 19 November 2026 through 18 November 2027.</p>
+</section>
+
+<section class="panel">
+  <h2>Map: where the last sliver is seen latest</h2>
+  <svg id="map" role="img" aria-label="Map of Ramat Shlomo's built area with the shkia spots"></svg>
+  <div class="legend" id="legend"></div>
+</section>
+
+<section class="panel full">
+  <h2>Which spot on which dates</h2>
+  <p class="status" style="margin:0 0 10px">There is no fixed set of points for shkia. Each day uses its own exact spot in the built area where the last sliver is seen latest. Those spots fall in three parts of the neighborhood, S1 to S3 on the map (west to east). The table shows which area is used on which dates; the daily table below gives the exact spot for every day. Click a row to see its first day.</p>
+  <div class="tablewrap"><table id="sched"><thead><tr><th>Dates</th><th>Days</th><th>Area</th><th>Spot</th><th>Shkia, first day</th><th>Shkia, last day</th></tr></thead><tbody></tbody></table></div>
+</section>
+
+<section class="panel full">
+  <details><summary>Every day (365 rows)</summary>
+  <div class="row" style="margin-top:12px"><button id="copy" type="button">Copy as CSV</button><span class="status" id="copyst"></span></div>
+  <div class="tablewrap"><table id="daily"><thead><tr><th>Date</th><th>Shkia</th><th>Area</th><th>Latitude</th><th>Longitude</th><th>Sun azimuth</th><th>Skyline</th><th>Skyline distance</th><th>Versus calendar sunset</th></tr></thead><tbody></tbody></table></div>
+  </details>
+</section>
+
+<section class="panel full note">
+  <h2>How this was made, and how far to trust it</h2>
+  <p>Shkia follows the Rav&rsquo;s ruling: because going earlier is the safer side here (hefsek taharah and Shabbos), the time is the latest moment the last sliver of the sun is seen from anywhere in Ramat Shlomo&rsquo;s built area, with no margin around the neighborhood and the mountains on the horizon kept.</p>
+  <p>The built area is every spot within 60 m of one of the 436 buildings OpenStreetMap shows in Ramat Shlomo (the grey dots and the shaded area on the map). 1,062 spots 30 m apart were checked, then every spot 10 m apart around each day&rsquo;s winner. From each spot the skyline was traced west, from 236&deg; to 304&deg;, out to 110 km, including Earth&rsquo;s curvature. Each day keeps its own winning spot; there is no grouping into fixed points.</p>
+  <p>Buildings do not count. The terrain is FABDEM, a version of the Copernicus 30 m model with buildings and trees removed, so both the skyline and the observer are on bare ground. The observer&rsquo;s eye is 1.7 m above the ground.</p>
+  <p>The table uses standard air, 12&deg;C and 926 hPa. When a forecast exists for the date (about two weeks ahead), the time at the top uses the forecast temperature and pressure for that minute instead. That usually moves shkia by a few seconds.</p>
+  <p>Calendar sunset is the usual printed sunset: the center of the sun 0.833&deg; below a level horizon at sea level, at 31.8125, 35.2225. The visible shkia here runs from a few minutes earlier than that (summer, mountains to the north-west) to a few minutes later (winter).</p>
+  <p>Terrain data: FABDEM V1-2 (Hawker et al., University of Bristol), licensed CC BY-NC-SA 4.0, derived from the Copernicus DEM.</p>
+</section>
+</div>
+<script>
+/* Hanetz engine: solar position, atmospheric refraction, and sunrise search.
+   Pure functions, no DOM. Works in a browser (window.HanetzEngine) and in Node (module.exports). */
+(function (root) {
+  'use strict';
+
+  var RAD = Math.PI / 180;
+  function sind(x) { return Math.sin(x * RAD); }
+  function cosd(x) { return Math.cos(x * RAD); }
+  function tand(x) { return Math.tan(x * RAD); }
+  function norm360(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+
+  // TT minus UT1 in seconds, estimated for 2026.
+  var DELTA_T = 69.2;
+
+  function julianDay(ms) { return ms / 86400000 + 2440587.5; }
+
+  /* Apparent geocentric position of the Sun (Meeus, Astronomical Algorithms, ch. 25,
+     with nutation and aberration folded in). */
+  function sunPosition(ms) {
+    var jd = julianDay(ms);
+    var jde = jd + DELTA_T / 86400;
+    var T = (jde - 2451545) / 36525;
+    var L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    var M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+    var e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sind(M) +
+            (0.019993 - 0.000101 * T) * sind(2 * M) +
+            0.000289 * sind(3 * M);
+    var trueLong = L0 + C;
+    var nu = M + C;
+    var R = 1.000001018 * (1 - e * e) / (1 + e * cosd(nu));
+    var omega = 125.04 - 1934.136 * T;
+    var lambda = trueLong - 0.00569 - 0.00478 * sind(omega);
+    var eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+    var eps = eps0 + 0.00256 * cosd(omega);
+    var ra = norm360(Math.atan2(cosd(eps) * sind(lambda), cosd(lambda)) / RAD);
+    var dec = Math.asin(sind(eps) * sind(lambda)) / RAD;
+    var dpsi = -0.004778 * sind(omega) - 0.000366 * sind(2 * L0);
+
+    var Tu = (jd - 2451545) / 36525;
+    var gmst = norm360(280.46061837 + 360.98564736629 * (jd - 2451545) +
+                       0.000387933 * Tu * Tu - Tu * Tu * Tu / 38710000);
+    var gast = norm360(gmst + dpsi * cosd(eps));
+
+    return { ra: ra, dec: dec, R: R, gast: gast, sd: 0.266564 / R, parallax: 0.0024428 / R };
+  }
+
+  /* Topocentric altitude (degrees, no refraction) and azimuth (degrees from north, clockwise)
+     of the Sun's center. lon is east-positive. */
+  function altAz(ms, lat, lon) {
+    var s = sunPosition(ms);
+    var H = s.gast + lon - s.ra;
+    var sinh = sind(lat) * sind(s.dec) + cosd(lat) * cosd(s.dec) * cosd(H);
+    var h = Math.asin(sinh) / RAD;
+    var az = norm360(Math.atan2(sind(H), cosd(H) * sind(lat) - tand(s.dec) * cosd(lat)) / RAD + 180);
+    h -= s.parallax * cosd(h);
+    return { alt: h, az: az, sd: s.sd, dec: s.dec, R: s.R };
+  }
+
+  /* Refraction in arcminutes for a TRUE altitude in degrees (Saemundsson),
+     scaled for station pressure (hPa) and temperature (deg C). */
+  function refractionArcmin(hTrue, pressure, tempC) {
+    var h = Math.max(hTrue, -1.7);
+    var r = 1.02 / tand(h + 10.3 / (h + 5.11));
+    return r * (pressure / 1010) * (283 / (273.15 + tempC));
+  }
+
+  /* Horizon dip in degrees for an observer h meters above the horizon plane. */
+  function dipDegrees(heightM) {
+    return heightM > 0 ? 1.76 * Math.sqrt(heightM) / 60 : 0;
+  }
+
+  /* Opts:
+     lat, lon         degrees (east positive)
+     diskFraction     -1 lower limb, 0 center, +1 upper limb
+     horizon          apparent elevation of the skyline, degrees
+     dipHeight        meters above a lower horizon plane (0 for none)
+     pressure         hPa at the observer
+     tempC            deg C at the observer
+     refractionScale  1 = standard behavior, 0 = no refraction */
+  function pointAltitude(ms, o) {
+    var p = altAz(ms, o.lat, o.lon);
+    var hTrue = p.alt + o.diskFraction * p.sd;
+    var r = o.refractionScale * refractionArcmin(hTrue, o.pressure, o.tempC) / 60;
+    return { app: hTrue + r, refraction: r * 60, az: p.az, trueAlt: hTrue };
+  }
+
+  /* Skyline profile: integers in units of 0.005 degrees, one per half degree of azimuth from 56 degrees. */
+  var PROF_AZ0 = 56, PROF_STEP = 0.5, PROF_UNIT = 0.005;
+  function profileAt(p, az) {
+    var x = (az - PROF_AZ0) / PROF_STEP;
+    if (x <= 0) return p[0] * PROF_UNIT;
+    if (x >= p.length - 1) return p[p.length - 1] * PROF_UNIT;
+    var i = Math.floor(x);
+    return (p[i] + (p[i + 1] - p[i]) * (x - i)) * PROF_UNIT;
+  }
+
+  /* With o.profile and an azimuth, the skyline comes from the terrain profile; otherwise from o.horizon. */
+  function skyline(o, az) {
+    return (o.profile && az != null) ? profileAt(o.profile, az) : o.horizon;
+  }
+  function horizonAltitude(o, az) {
+    return skyline(o, az) - dipDegrees(o.dipHeight || 0);
+  }
+
+  function clearance(ms, o) {
+    var p = pointAltitude(ms, o);
+    return p.app - horizonAltitude(o, p.az);
+  }
+
+  /* Find the sunrise for the solar day centered on local mean solar noon of y-m-d.
+     Returns null if the point never clears the horizon that morning. */
+  function findSunrise(o, y, m, d) {
+    var noon = Date.UTC(y, m - 1, d, 12) - o.lon / 15 * 3600000;
+    /* A terrain skyline is jagged, so first find when the point clears a level line just
+       below the lowest part of the profile, then walk forward in 10 second steps. */
+    var c = o;
+    if (o.profile) {
+      var mn = Infinity;
+      for (var q = 0; q < o.profile.length; q++) if (o.profile[q] < mn) mn = o.profile[q];
+      c = {}; for (var key in o) c[key] = o[key];
+      c.profile = null; c.horizon = mn * PROF_UNIT - 0.05;
+    }
+    function bisect(lo, hi, oo) {
+      for (var k = 0; k < 34; k++) {
+        var mid = (lo + hi) / 2;
+        if (clearance(mid, oo) >= 0) hi = mid; else lo = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    function result(ms) {
+      var pt = pointAltitude(ms, o);
+      return { ms: ms, az: pt.az, refraction: pt.refraction, apparentAlt: pt.app, horizon: skyline(o, pt.az) };
+    }
+    var step = 600000;
+    var t = noon - 12 * 3600000;
+    if (clearance(t, c) >= 0) return null;
+    for (var i = 0; i < 72; i++) {
+      var next = t + step;
+      if (clearance(next, c) >= 0) {
+        var ms0 = bisect(t, next, c);
+        if (!o.profile) return result(ms0);
+        var a = ms0, limit = ms0 + 3 * 3600000;
+        while (a < limit) {
+          var b = a + 10000;
+          if (clearance(b, o) >= 0) return result(bisect(a, b, o));
+          a = b;
+        }
+        return null;
+      }
+      t = next;
+    }
+    return null;
+  }
+
+  /* The textbook value: Sun's center 50 arcminutes below a flat sea-level horizon,
+     no refraction model. This is what most printed schedules use. */
+  function standardOpts(o) {
+    return {
+      lat: o.lat, lon: o.lon, diskFraction: 0, horizon: -50 / 60, dipHeight: 0,
+      pressure: 1010, tempC: 10, refractionScale: 0
+    };
+  }
+
+  var api = {
+    sunPosition: sunPosition,
+    altAz: altAz,
+    refractionArcmin: refractionArcmin,
+    dipDegrees: dipDegrees,
+    profileAt: profileAt,
+    skyline: skyline,
+    pointAltitude: pointAltitude,
+    horizonAltitude: horizonAltitude,
+    clearance: clearance,
+    findSunrise: findSunrise,
+    standardOpts: standardOpts
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.HanetzEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+(function(){
+'use strict';
+var SHKIA = {start: Date.UTC(2026, 10, 19), spots: [[31.81248,35.21774,801],[31.81275,35.21774,800],[31.81311,35.21743,799],[31.81329,35.21743,798],[31.8132,35.21743,799],[31.81329,35.21732,797],[31.80952,35.22261,789],[31.80979,35.22251,793],[31.80988,35.22208,794],[31.81104,35.22272,805],[31.81095,35.22261,804],[31.81086,35.22229,805],[31.8114,35.22219,809],[31.81104,35.22219,806],[31.81176,35.22176,809],[31.81176,35.22166,809],[31.8114,35.22198,809],[31.81023,35.22229,797],[31.80996,35.22229,795],[31.81338,35.21753,797],[31.81203,35.21796,801],[31.81194,35.21923,803],[31.81185,35.22049,804],[31.81176,35.22187,810],[31.81131,35.22219,809],[31.81095,35.2224,805],[31.81104,35.22251,806],[31.80988,35.22187,794],[31.8097,35.22219,793],[31.80916,35.22589,793],[31.80907,35.226,793],[31.8088,35.22642,794],[31.80844,35.22716,787],[31.8132,35.21721,797],[31.81329,35.21753,798],[31.81311,35.21785,799],[31.81302,35.21753,800],[31.81239,35.21721,801],[31.81221,35.21912,801],[31.81194,35.22028,804],[31.81158,35.22208,810],[31.8141,35.21743,782],[31.8132,35.21753,799],[31.81221,35.21711,801],[31.81167,35.21901,803],[31.81095,35.22219,806],[31.81113,35.22251,807],[31.80871,35.22642,794],[31.81194,35.21901,803],[31.8114,35.22208,809],[31.81122,35.22219,808],[31.80889,35.22632,795],[31.80862,35.22632,794],[31.80862,35.2261,793],[31.80871,35.22632,794],[31.80862,35.22642,794],[31.81122,35.22229,808],[31.81113,35.2224,807],[31.81068,35.22155,803],[31.81059,35.22145,802],[31.81113,35.22219,807],[31.81113,35.22229,807],[31.81068,35.22134,802],[31.81167,35.22187,809],[31.81113,35.22176,806],[31.81068,35.22166,803],[31.81059,35.22166,803],[31.81167,35.22176,809],[31.81302,35.22102,802],[31.81167,35.22198,809],[31.81059,35.22187,802],[31.80996,35.22092,795],[31.81113,35.22166,806],[31.81167,35.22166,809],[31.81104,35.22229,806],[31.81131,35.22155,807],[31.81095,35.22134,804],[31.81158,35.21891,803],[31.81149,35.21891,803],[31.8114,35.21891,803],[31.81122,35.21891,801],[31.81167,35.21753,799],[31.81167,35.2169,799],[31.81167,35.21669,798],[31.81158,35.21669,797],[31.81131,35.21669,794],[31.8114,35.21669,796],[31.81113,35.21647,791],[31.81113,35.21658,791],[31.81104,35.22145,805],[31.81014,35.22092,797],[31.81329,35.22081,800],[31.80889,35.22621,795],[31.81158,35.22187,809],[31.8123,35.22071,803],[31.8105,35.22155,801],[31.81212,35.217,800],[31.81311,35.21753,800],[31.81149,35.22208,809],[31.81212,35.21912,802],[31.81221,35.217,801],[31.81275,35.21732,800],[31.81302,35.21743,800],[31.81311,35.21732,799],[31.80835,35.22716,786],[31.80979,35.22198,794],[31.81032,35.2224,798],[31.81095,35.22251,805],[31.81167,35.21891,803],[31.81194,35.21796,801]], days: [[0,-434,771],[1,-441,771],[2,-437,816],[2,-423,816],[3,-396,843],[3,-362,843],[4,-328,1131],[5,-296,1131],[6,-295,1122],[7,-309,1131],[8,-333,861],[8,-361,861],[9,-368,870],[9,-393,1140],[10,-418,861],[11,-418,861],[12,-425,861],[12,-444,861],[12,-455,861],[12,-449,861],[13,-449,1662],[13,-457,1662],[13,-465,1662],[13,-457,1662],[13,-448,1662],[14,-447,1662],[14,-446,1662],[15,-446,1662],[15,-446,1662],[15,-447,1662],[15,-447,1662],[15,-447,1662],[15,-447,1662],[15,-447,1662],[15,-447,1662],[15,-447,1662],[15,-447,1662],[15,-446,1662],[15,-446,1662],[14,-447,1662],[14,-447,861],[13,-453,1662],[13,-462,1662],[13,-461,1662],[13,-453,1662],[16,-447,861],[12,-452,861],[12,-453,861],[12,-434,861],[11,-418,861],[10,-420,861],[10,-404,861],[9,-380,870],[17,-364,1131],[8,-345,861],[18,-317,861],[6,-308,1122],[5,-285,834],[4,-314,1131],[4,-346,1131],[19,-390,843],[3,-411,816],[2,-440,816],[1,-433,771],[0,-440,771],[20,-434,816],[21,-433,780],[22,-445,789],[23,-440,825],[12,-456,1293],[24,-421,1302],[25,-400,1302],[26,-367,1311],[27,-331,1302],[28,-300,1293],[29,-298,897],[30,-293,1329],[31,-289,1329],[32,-245,1338],[33,-206,753],[34,-252,762],[35,-279,762],[36,-312,735],[37,-314,717],[38,-308,762],[39,-325,780],[15,-350,789],[40,-372,771],[41,-350,1248],[42,-413,1284],[42,-432,1284],[37,-437,1284],[36,-470,1275],[36,-517,699],[43,-540,681],[44,-570,699],[12,-601,1302],[24,-585,744],[45,-559,744],[12,-544,735],[12,-530,726],[46,-505,771],[47,-496,789],[12,-471,762],[48,-476,1446],[23,-505,1122],[49,-518,690],[16,-497,690],[16,-468,690],[50,-440,681],[51,-418,735],[51,-397,735],[52,-381,726],[53,-352,726],[54,-328,726],[55,-294,717],[55,-250,717],[52,-202,708],[52,-149,717],[55,-79,708],[52,-34,699],[23,-3,627],[23,-16,618],[12,-17,618],[56,5,834],[57,32,618],[58,67,834],[59,117,825],[51,118,663],[54,114,879],[55,173,870],[14,196,609],[60,204,609],[61,226,609],[62,255,870],[23,232,609],[63,212,879],[64,231,870],[65,272,870],[66,312,870],[66,354,879],[23,361,879],[23,331,879],[23,295,879],[67,281,879],[12,282,879],[50,284,450],[23,278,870],[23,266,870],[68,222,798],[68,194,798],[23,170,870],[69,138,807],[12,129,816],[12,133,816],[12,153,807],[50,178,816],[66,205,807],[70,237,807],[31,262,861],[52,284,852],[71,324,798],[49,355,816],[40,355,816],[63,341,816],[72,364,816],[72,379,816],[14,378,645],[23,355,600],[23,347,600],[23,341,600],[23,307,609],[23,259,591],[23,224,591],[24,225,357],[12,225,354],[23,220,354],[73,236,573],[24,238,360],[15,247,573],[15,244,573],[15,233,573],[15,225,573],[67,208,480],[67,217,480],[74,233,489],[75,232,480],[76,260,480],[76,244,480],[76,274,480],[77,287,456],[78,286,546],[79,307,546],[80,319,459],[81,320,528],[81,348,528],[82,355,441],[83,355,438],[84,366,528],[84,386,528],[84,405,438],[85,417,441],[85,403,441],[85,418,441],[85,433,441],[85,446,438],[85,457,438],[85,468,438],[85,476,438],[86,483,441],[87,485,438],[87,486,438],[87,489,438],[87,490,438],[87,491,438],[87,490,438],[87,488,438],[87,485,438],[88,487,441],[86,482,441],[85,475,438],[85,465,438],[85,455,438],[85,443,441],[85,430,441],[85,415,441],[85,399,441],[84,419,438],[84,402,438],[84,382,528],[84,362,528],[82,357,441],[82,354,441],[81,343,528],[81,315,528],[80,318,459],[79,304,546],[78,282,546],[77,288,456],[76,269,480],[76,246,480],[89,260,573],[75,228,480],[74,234,489],[67,213,480],[67,210,480],[15,225,573],[15,234,573],[15,244,573],[73,246,573],[24,237,360],[73,236,573],[23,220,354],[12,225,354],[24,225,357],[23,224,591],[23,257,591],[23,306,609],[23,339,600],[23,347,600],[23,353,600],[14,376,645],[72,382,816],[72,362,816],[63,345,816],[40,354,816],[49,355,816],[71,329,798],[52,290,852],[90,271,807],[70,243,807],[66,211,807],[50,185,816],[24,158,807],[12,134,816],[12,130,816],[40,136,498],[23,158,807],[68,193,798],[68,204,798],[91,250,852],[23,272,870],[23,291,450],[12,285,879],[73,282,879],[23,287,879],[23,311,879],[23,354,879],[92,347,645],[66,331,870],[65,292,870],[64,257,870],[93,235,879],[63,205,879],[94,249,591],[65,228,870],[60,203,609],[73,207,870],[14,202,870],[52,153,870],[54,115,879],[51,117,663],[95,100,825],[58,50,834],[57,19,618],[12,-2,618],[12,-17,627],[23,-13,618],[67,-2,627],[52,-42,699],[55,-90,708],[52,-161,717],[52,-209,708],[55,-256,717],[55,-298,717],[54,-329,726],[53,-354,726],[52,-382,726],[51,-399,735],[51,-419,735],[50,-440,681],[16,-468,690],[16,-496,690],[49,-518,690],[23,-508,1122],[48,-481,1446],[12,-471,762],[47,-492,789],[46,-501,771],[12,-525,726],[12,-544,726],[45,-554,744],[24,-582,744],[12,-611,1302],[44,-569,699],[96,-534,681],[36,-513,699],[36,-487,1275],[34,-441,1266],[42,-428,1284],[97,-437,726],[19,-377,726],[98,-362,771],[73,-356,789],[15,-333,789],[99,-317,753],[100,-322,726],[101,-305,735],[102,-290,753],[34,-266,753],[103,-229,1221],[104,-231,1338],[55,-266,1338],[31,-305,1329],[29,-307,897],[6,-275,816],[105,-316,1302],[106,-348,1302],[107,-382,1302],[25,-416,1302],[12,-437,1293],[12,-452,1293],[14,-444,852],[108,-427,1266],[109,-443,816]]};
+var SA=[0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 2, 0, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 0, 2, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 2, 1, 1, 1, 0, 0],SN=function(a){return 'S'+(a+1);};
+var BLD="1125,1789;1147,1767;1165,1792;1141,1842;1144,1814;1081,1795;1079,1842;1069,1817;1062,1800;1050,1829;1041,1812;1027,1863;1001,1794;1028,1765;999,1761;1012,1746;1027,1695;960,1740;978,1693;953,1766;959,1796;951,1854;961,1809;978,1902;1031,1905;998,1947;1041,1949;1040,1923;1040,1977;997,2010;1037,2002;1035,2032;997,2056;1046,2056;1059,2037;1068,2006;1078,2106;1087,2074;1125,2063;1122,2109;1068,2123;1043,2165;1079,2151;1080,2182;1035,2193;1074,2210;1060,2236;1011,2218;1026,2275;1043,2257;977,2249;960,2219;932,2190;907,2217;965,2159;1019,2161;940,2142;898,2125;902,2177;863,2216;857,2188;855,2156;832,2159;853,2123;813,2106;841,2082;881,2050;817,2066;783,2104;797,2023;839,1990;796,1985;761,1988;749,2030;721,2033;743,2092;756,2066;732,2116;708,2082;659,2088;696,2115;667,2055;725,2145;651,2125;690,2157;723,2173;725,2200;646,2162;691,2197;732,2229;646,2209;702,2240;742,2253;667,2287;653,2244;716,2274;763,2303;752,2278;681,2320;696,2356;710,2395;710,2451;750,2414;787,2267;767,2214;815,2260;797,2211;836,2216;793,2155;761,2157;870,2250;866,2311;861,2291;882,2289;881,2330;881,2357;881,2385;921,2387;834,2392;881,2410;873,2449;916,2448;895,2500;858,2472;890,2540;854,2548;842,2609;811,2615;818,2663;837,2641;797,2640;788,2579;796,2543;747,2522;834,2445;832,2487;819,2345;782,2340;775,1946;786,1911;747,1910;797,1877;808,1842;767,1836;861,2021;874,1952;897,1984;910,1914;933,1945;945,1978;942,2040;912,2012;916,2074;1131,2159;1121,2020;1146,1994;1105,1979;1121,1933;1070,1980;1073,1953;1075,1928;1080,1881;1119,1865;1137,1891;1158,1868;989,1667;997,1641;1038,1662;1007,1614;952,1623;1018,1588;983,1580;969,1600;997,1558;937,1648;937,1582;925,1575;894,1599;917,1535;906,1558;870,1559;886,1519;863,1581;896,1500;877,1539;946,1510;944,1492;922,1460;909,1477;936,1443;985,1446;965,1416;950,1430;980,1402;1017,1422;997,1390;1061,1405;1021,1471;1013,1455;1034,1515;1054,1496;1049,1544;1015,1535;1068,1526;1086,1574;1032,1565;1066,1602;1093,1642;1051,1632;1109,1615;1150,1584;1172,1577;1137,1543;1199,1571;1161,1533;1187,1522;1158,1485;1117,1496;1124,1467;1101,1451;1075,1425;1095,1384;1115,1389;1076,1373;1099,1324;1076,1320;1048,1320;1093,1360;1127,1330;1155,1342;1118,1288;1145,1299;1174,1311;1182,1356;1201,1323;1210,1370;1230,1334;1237,1383;1257,1347;1308,1358;1340,1363;1344,1408;1368,1362;1374,1423;1374,1469;1347,1477;1415,1439;1326,1443;1279,1467;1299,1469;1256,1457;1237,1447;1213,1435;1164,1412;1189,1423;1141,1400;1447,1455;1490,1475;1450,1493;1497,1523;1477,1512;1460,1531;1513,1532;1475,1566;1435,1560;1502,1560;1549,1557;1536,1577;1533,1545;1488,1593;1510,1599;1495,1604;1532,1630;1505,1631;1462,1615;1479,1656;1516,1663;1487,1701;1447,1637;1463,1697;1458,1667;1413,1663;1420,1692;1434,1611;1463,1729;1422,1723;1418,1754;1483,1749;1459,1757;1517,1754;1520,1705;1539,1649;1549,1728;1549,1687;1544,1666;1550,1707;1552,1747;1588,1772;1598,1743;1566,1772;1585,1699;1584,1724;1583,1672;1604,1653;1599,1630;1570,1622;1578,1649;1622,1660;1642,1659;1645,1632;1626,1610;1601,1561;1614,1583;1579,1589;1589,1605;1643,1556;1671,1623;1659,1589;1620,1510;1582,1540;1568,1526;1647,1469;1598,1487;1549,1512;1624,1444;1575,1467;1530,1441;1597,1422;1529,1500;1511,1488;1497,1423;1496,1361;1530,1361;1500,1309;1533,1307;1564,1355;1567,1301;1565,1571;1556,1602;1686,1433;1720,1392;1669,1391;1703,1352;1641,1354;1676,1315;1502,1810;1495,1833;1484,1855;1473,1877;1459,1897;1452,1839;1431,1825;1427,1880;1416,1847;1402,1868;1356,1861;1368,1908;1399,1909;1444,1915;1366,1945;1354,1925;1398,1964;1362,1973;1396,1981;1336,1947;1334,1980;1321,1999;1346,2017;1296,2041;1302,1952;1293,1977;1252,1962;1308,1916;1255,1906;1309,1856;1312,1798;1335,1821;1265,1795;1235,1790;1232,1819;1262,1824;1229,1871;1258,1875;1225,1901;1219,1957;1229,2010;1210,1998;1236,1732;1265,1723;1233,1675;1188,1670;1146,1700;1170,1718;1387,1723;1386,1752;1350,1739;1320,1712;1345,1686;1382,1657;1334,1637;1316,1657;1322,1684;1394,1687;1401,1639;1369,1627;1375,1588;1388,1613;1421,1584;1407,1560;1355,1601;1306,1592;1329,1562;1286,1574;1343,1535;1304,1538;1265,1561;1273,1593;1224,1572;1216,1541;1240,1551;1293,1610;1251,1581;1364,1498;1079,1670;1070,1699;970,1532;960,1522;852,1624;857,1603;904,1633;848,1646;872,1689;841,1670;924,1679;870,1726;822,1747";
+var E=window.HanetzEngine,START=SHKIA.start,DAY=86400000,TZ='Asia/Jerusalem',REF=[31.8125,35.2225];
+var fT=new Intl.DateTimeFormat('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+var fD=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'});
+var fS=new Intl.DateTimeFormat('en-GB',{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+function tm(ms){return fT.format(new Date(Math.round(ms/1000)*1000));}
+function iso(n){return new Date(START+n*DAY).toISOString().slice(0,10);}
+function dur(s){s=Math.round(Math.abs(s));var m=Math.floor(s/60),r=s%60;return m?(m+' min '+r+' s'):(r+' s');}
+function compass(a){return ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'][Math.round(a/22.5)%16];}
+function sky(h){return (h>=0?'+':'−')+Math.abs(h).toFixed(2)+'° from level';}
+function km(d){return d<1000?(Math.round(d/10)*10+' m'):((d/1000).toFixed(1)+' km');}
+
+/* For each day: the exact spot, the height of its skyline where the sun goes down (thousandths of a degree), and the distance to it. */
+function shkia(n,P,T){var day=SHKIA.days[n],sp=SHKIA.spots[day[0]],h=day[1]/1000,d=new Date(START+n*DAY);
+ var o={lat:sp[0],lon:sp[1],diskFraction:1,horizon:0,dipHeight:0,pressure:P,tempC:T,refractionScale:1,profile:null};
+ var noon=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12)-sp[1]/15*3600000,lo=noon,hi=noon+8*3600000;
+ for(var k=0;k<45;k++){var m=(lo+hi)/2;if(E.pointAltitude(m,o).app>h)lo=m;else hi=m;}
+ return {ms:lo,az:E.pointAltitude(lo,o).az,lat:sp[0],lon:sp[1],g:sp[2],sky:h,dist:day[2]*10,a:SA[day[0]],i:day[0]};}
+function calSunset(n){var d=new Date(START+n*DAY),o=E.standardOpts({lat:REF[0],lon:REF[1]}),noon=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12)-REF[1]/15*3600000,lo=noon,hi=noon+8*3600000;
+ for(var k=0;k<45;k++){var m=(lo+hi)/2;if(E.pointAltitude(m,o).app>-0.8333333)lo=m;else hi=m;}return lo;}
+var ST=[],CS=[];for(var n0=0;n0<365;n0++){ST.push(shkia(n0,926,12));CS.push(calSunset(n0));}
+
+/* Forecast for Ramat Shlomo, read off at the shkia minute. */
+var wx=null;
+function wxAt(ms){if(!wx)return null;var s=ms/1000,T=wx.time;for(var k=0;k<T.length-1;k++)if(T[k]<=s&&s<=T[k+1]){var a=wx.temperature_2m[k],b=wx.temperature_2m[k+1],p=wx.surface_pressure[k],q=wx.surface_pressure[k+1];if(a==null||b==null||p==null||q==null)return null;var f=(s-T[k])/(T[k+1]-T[k]);return [Math.round((a+f*(b-a))*10)/10,Math.round((p+f*(q-p))*10)/10];}return null;}
+function live(n){var r0=ST[n],w=wxAt(r0.ms);if(!w)return r0;var r=shkia(n,w[1]*Math.exp(-(r0.g-800)/8434),w[0]);r.T=w[0];r.P=w[1];r.fc=true;return r;}
+
+/* Map geometry: meters east and south of 35.2100, 31.8200. */
+var CX=111195*Math.cos(31.81*Math.PI/180),CY=111195;
+function mx(lon){return (lon-35.21)*CX;}
+function my(lat){return (31.82-lat)*CY;}
+var NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,text){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e;}
+var svg=document.getElementById('map');
+var VX=mx(35.2115),VY=my(31.8185),VW=mx(35.2295)-VX,VH=my(31.8055)-VY;svg.setAttribute('viewBox',VX.toFixed(0)+' '+VY.toFixed(0)+' '+VW.toFixed(0)+' '+VH.toFixed(0));
+var BP=BLD.split(';').map(function(t){var p=t.split(',');return [31.8+p[0]/1e5,35.2+p[1]/1e5];});
+(function(){var g=el('g',{opacity:'0.16'});BP.forEach(function(b){g.appendChild(el('circle',{cx:mx(b[1]).toFixed(1),cy:my(b[0]).toFixed(1),r:60,style:'fill:var(--sk)'}));});svg.appendChild(g);
+ var h=el('g',{});BP.forEach(function(b){h.appendChild(el('circle',{cx:mx(b[1]).toFixed(1),cy:my(b[0]).toFixed(1),r:6,style:'fill:var(--muted);opacity:.6'}));});svg.appendChild(h);})();
+svg.appendChild(el('line',{x1:VX+40,y1:VY+VH-40,x2:VX+240,y2:VY+VH-40,style:'stroke:var(--fg);stroke-width:5'}));
+svg.appendChild(el('text',{x:VX+40,y:VY+VH-56,style:'fill:var(--fg);font:500 30px var(--body)'},'200 m'));
+svg.appendChild(el('path',{d:'M'+(VX+60)+' '+(VY+140)+' L'+(VX+60)+' '+(VY+50)+' M'+(VX+42)+' '+(VY+78)+' L'+(VX+60)+' '+(VY+50)+' L'+(VX+78)+' '+(VY+78),style:'stroke:var(--fg);stroke-width:5;fill:none'}));
+svg.appendChild(el('text',{x:VX+60,y:VY+178,'text-anchor':'middle',style:'fill:var(--fg);font:600 30px var(--body)'},'N'));
+var ray=el('line',{style:'stroke:var(--sk);stroke-width:5;stroke-dasharray:16 12'});svg.appendChild(ray);
+(function(){var used={},cen={};SHKIA.days.forEach(function(d){used[d[0]]=1;});
+ Object.keys(used).forEach(function(k){var p=SHKIA.spots[k],a=SA[k];cen[a]=cen[a]||[0,0,0];cen[a][0]+=p[0];cen[a][1]+=p[1];cen[a][2]++;
+  var q=el('rect',{x:mx(p[1])-8,y:my(p[0])-8,width:16,height:16,style:'fill:var(--panel);stroke:var(--sk);stroke-width:4'});q.appendChild(el('title',{},'Shkia spot, area '+SN(a)+': '+p[0].toFixed(5)+', '+p[1].toFixed(5)));svg.appendChild(q);});
+ Object.keys(cen).forEach(function(a){var c=cen[a];svg.appendChild(el('text',{x:mx(c[1]/c[2]),y:my(c[0]/c[2])+70,'text-anchor':'middle',style:'fill:var(--sk);font:700 34px var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:8'},SN(+a)));});})();
+var mark=el('rect',{width:36,height:36,style:'fill:var(--sk);stroke:var(--panel);stroke-width:5'});svg.appendChild(mark);
+(function(){var leg=document.getElementById('legend');[['var(--sk)','.3','the built area (within 60 m of a building)'],['var(--muted)','.6','buildings']].forEach(function(x){var s=document.createElement('span'),sw=document.createElement('i');sw.style.background=x[0];sw.style.opacity=x[1];s.appendChild(sw);s.appendChild(document.createTextNode(x[2]));leg.appendChild(s);});
+ var s=document.createElement('span');s.textContent='Small squares, areas S1 to S3: every spot used for shkia during the year. Filled square: this day’s spot. Dashed line: direction of the sun at the last sliver.';leg.appendChild(s);})();
+
+/* Schedule by area and date range */
+var sks=[];for(var n1=0;n1<365;n1++){var r1=ST[n1],l1=sks[sks.length-1];if(l1&&l1.a===r1.a){l1.to=n1;l1.sp[r1.i]=1;}else{var o1={a:r1.a,from:n1,to:n1,sp:{}};o1.sp[r1.i]=1;sks.push(o1);}}
+var sb=document.querySelector('#sched tbody');
+sks.forEach(function(sg){var tr=document.createElement('tr');tr.dataset.from=sg.from;tr.dataset.to=sg.to;var ids=Object.keys(sg.sp),d1=fS.format(START+sg.from*DAY),d2=fS.format(START+sg.to*DAY);
+ function td(h){var c=document.createElement('td');c.innerHTML=h;tr.appendChild(c);}
+ td(sg.from===sg.to?d1:(d1+' to '+d2));td(sg.to-sg.from+1);td('<span class="badge">'+SN(sg.a)+'</span>');
+ td(ids.length===1?'<span class="mono">'+SHKIA.spots[ids[0]][0].toFixed(5)+', '+SHKIA.spots[ids[0]][1].toFixed(5)+'</span>':(ids.length+' spots, exact one each day (daily table)'));
+ td(tm(ST[sg.from].ms));td(tm(ST[sg.to].ms));
+ tr.addEventListener('click',function(){show(sg.from);window.scrollTo({top:0,behavior:'smooth'});});sb.appendChild(tr);});
+
+/* Daily table and CSV */
+var db=document.querySelector('#daily tbody'),csv=['date,shkia_israel,area,latitude,longitude,surface_m,sun_azimuth_deg,skyline_deg,skyline_distance_m,calendar_sunset_israel,seconds_later_than_calendar'];
+for(var n2=0;n2<365;n2++){(function(n){var r=ST[n],c=Math.round((r.ms-CS[n])/1000),tr=document.createElement('tr');
+ [iso(n),tm(r.ms),SN(r.a),r.lat.toFixed(5),r.lon.toFixed(5),r.az.toFixed(1)+'°',(r.sky>=0?'+':'−')+Math.abs(r.sky).toFixed(2)+'°',km(r.dist),dur(c)+(c>=0?' later':' earlier')].forEach(function(v){var t=document.createElement('td');t.textContent=v;tr.appendChild(t);});
+ tr.addEventListener('click',function(){show(n);window.scrollTo({top:0,behavior:'smooth'});});db.appendChild(tr);
+ csv.push([iso(n),tm(r.ms),SN(r.a),r.lat.toFixed(5),r.lon.toFixed(5),r.g,r.az.toFixed(1),r.sky.toFixed(3),r.dist,tm(CS[n]),c].join(','));})(n2);}
+document.getElementById('copy').addEventListener('click',function(){var st=document.getElementById('copyst');
+ try{navigator.clipboard.writeText(csv.join('\n')).then(function(){st.textContent='Copied. Paste into a spreadsheet.';},function(){st.textContent='Copy was blocked by the browser.';});}catch(e){st.textContent='Copy was blocked by the browser.';}});
+
+var cur=0,dateEl=document.getElementById('date');
+function show(n){var out=document.getElementById('out'),oor=document.getElementById('oor');
+ if(!(n>=0&&n<365)){out.hidden=true;oor.hidden=false;return;}out.hidden=false;oor.hidden=true;cur=n;dateEl.value=iso(n);
+ var r=live(n),at=r.lat.toFixed(5)+', '+r.lon.toFixed(5),c=Math.round((r.ms-CS[n])/1000);
+ document.getElementById('dlabel').textContent=fD.format(START+n*DAY);
+ document.getElementById('time').textContent=tm(r.ms);
+ document.getElementById('area').textContent=SN(r.a);
+ document.getElementById('coords').textContent=at;
+ document.getElementById('gmap').href='https://www.google.com/maps?q='+at.replace(' ','');
+ document.getElementById('elev').textContent=r.g+' m above sea level, plus 1.7 m eye height';
+ document.getElementById('az').textContent='azimuth '+r.az.toFixed(1)+'° ('+compass(r.az)+'), skyline '+sky(r.sky);
+ document.getElementById('behind').textContent='ground '+km(r.dist)+' away';
+ document.getElementById('cal').textContent=tm(CS[n])+'; shkia is '+(c===0?'the same':dur(c)+(c>0?' later':' earlier'));
+ document.getElementById('air').textContent=r.fc?('forecast for that minute, '+r.T.toFixed(1)+'°C, '+Math.round(r.P)+' hPa (standard air gives '+tm(ST[n].ms)+')'):'standard air, 12°C and 926 hPa (no forecast for this date)';
+ var x=mx(r.lon),y=my(r.lat),len=2500,rad=Math.PI/180;mark.setAttribute('x',x-18);mark.setAttribute('y',y-18);svg.appendChild(mark);
+ ray.setAttribute('x1',x);ray.setAttribute('y1',y);ray.setAttribute('x2',x+len*Math.sin(r.az*rad));ray.setAttribute('y2',y-len*Math.cos(r.az*rad));
+ Array.prototype.forEach.call(sb.children,function(tr){tr.className=(n>=+tr.dataset.from&&n<=+tr.dataset.to)?'now':'';});
+}
+function nOf(str){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(str||'');return m?Math.round((Date.UTC(+m[1],+m[2]-1,+m[3])-START)/DAY):null;}
+dateEl.addEventListener('input',function(){var n=nOf(dateEl.value);if(n!=null)show(n);});
+document.getElementById('prev').addEventListener('click',function(){show(Math.max(0,cur-1));});
+document.getElementById('next').addEventListener('click',function(){show(Math.min(364,cur+1));});
+function todayN(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');return Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-START)/DAY);}
+document.getElementById('today').addEventListener('click',function(){var n=todayN();show(n>=0&&n<365?n:0);});
+
+/* Countdown to the next shkia, with the forecast when it has arrived. */
+function two(v){return (v<10?'0':'')+v;}
+var nxt=null;
+function findNext(){var now=Date.now(),n=todayN();nxt=null;for(var k=0;k<3;k++){var m=n+k;if(m>=0&&m<365){var r=live(m);if(r.ms>now){nxt={ms:r.ms,k:k,fc:!!r.fc};return;}}}}
+function tick(){var now=Date.now();if(!nxt||now>=nxt.ms)findNext();var l=document.getElementById('left'),a=document.getElementById('leftAt');
+ if(!nxt){l.textContent='--:--:--';a.textContent='';return;}var s=Math.max(0,Math.ceil((nxt.ms-now)/1000));
+ l.textContent=Math.floor(s/3600)+':'+two(Math.floor(s/60)%60)+':'+two(s%60);
+ a.textContent='Shkia at '+tm(nxt.ms)+(nxt.k===0?' today':nxt.k===1?' tomorrow':'')+(nxt.fc?', with the forecast':', standard air');}
+setInterval(tick,1000);
+
+var startN=todayN();if(!(startN>=0&&startN<365))startN=0;
+try{var qn=nOf(new URLSearchParams(location.search).get('date'));if(qn!=null&&qn>=0&&qn<365)startN=qn;}catch(e){}
+show(startN);tick();
+fetch('https://api.open-meteo.com/v1/forecast?latitude=31.8110&longitude=35.2200&elevation=800&hourly=temperature_2m,surface_pressure&past_days=2&forecast_days=16&timeformat=unixtime&timezone=UTC',{cache:'no-store'})
+ .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){if(j&&j.hourly&&j.hourly.time){wx=j.hourly;show(cur);nxt=null;tick();}}).catch(function(){});
+})();
+</script>
+</body></html>
