@@ -70,6 +70,7 @@ details summary{cursor:pointer;font-weight:500}
   <h2>Map: where the first sliver is seen earliest</h2>
   <svg id="map" role="img" aria-label="Map of the neighborhood showing the earliest-sunrise points"></svg>
   <div class="legend" id="legend"></div>
+  <div class="row" style="margin:10px 0 0"><a class="btnlink" id="calc2" href="/hanetz">Open this day in the calculator</a></div>
 </section>
 
 <section class="panel full">
@@ -317,7 +318,7 @@ var MIX=[78,52,30,13,0],LAB=['within 1 min of the best, on average','1 to 3 min 
 function fill(c){return 'color-mix(in srgb, var(--accent) '+MIX[c]+'%, var(--panel))';}
 for(var j=0;j<NY;j++){var i=0;while(i<NX){var c=LAG[j*NX+i],k=i;while(k<NX&&LAG[j*NX+k]===c)k++;if(c<4)svg.appendChild(el('rect',{x:((i-0.5)*CW).toFixed(1),y:((j-0.5)*CH).toFixed(1),width:((k-i)*CW+0.6).toFixed(1),height:(CH+0.6).toFixed(1),style:'fill:'+fill(c)}));i=k;}}
 var leg=document.getElementById('legend');LAB.forEach(function(t,c){var s=document.createElement('span');var sw=document.createElement('i');sw.style.background=fill(c);s.appendChild(sw);s.appendChild(document.createTextNode(t));leg.appendChild(s);});
-(function(){var s=document.createElement('span');s.textContent='Letters: schedule points. Click a letter to see that point on the selected day. Diamond: reference point (31.8125, 35.2225). Line: direction of the sun at first sliver.';leg.appendChild(s);})();
+(function(){var s=document.createElement('span');s.textContent='Letters: schedule points. Click a letter to see that point on the selected day, then press the button under the map to open it in the calculator. Diamond: reference point (31.8125, 35.2225). Line: direction of the sun at first sliver.';leg.appendChild(s);})();
 svg.appendChild(el('line',{x1:VX+30,y1:VY+VH-30,x2:VX+230,y2:VY+VH-30,style:'stroke:var(--fg);stroke-width:4'}));
 svg.appendChild(el('text',{x:VX+30,y:VY+VH-42,style:'fill:var(--fg);font:500 24px var(--body)'},'200 m'));
 svg.appendChild(el('path',{d:'M'+(VX+50)+' '+(VY+110)+' L'+(VX+50)+' '+(VY+40)+' M'+(VX+36)+' '+(VY+62)+' L'+(VX+50)+' '+(VY+40)+' L'+(VX+64)+' '+(VY+62),style:'stroke:var(--fg);stroke-width:4;fill:none'}));
@@ -376,7 +377,7 @@ function show(n,pick){var out=document.getElementById('out'),oor=document.getEle
  else{note.hidden=true;back.hidden=true;}
  var href='/hanetz?date='+iso(n)+(byHand?'&point='+L(idx):'');
  document.getElementById('calc').href=href;document.getElementById('calcTop').href='/hanetz?date='+iso(n);
- document.getElementById('calc').textContent=byHand?('Use point '+L(idx)+' for this day in the calculator'):'Open this day in the calculator';
+ var calcTxt=byHand?('Show point '+L(idx)+' in the calculator for this day'):('Show point '+L(a)+', the earliest for this day, in the calculator');['calc','calc2'].forEach(function(id){var b=document.getElementById(id);if(b){b.textContent=calcTxt;b.href=href;}});
  var cx=mx(s[1]),cy=my(s[0]),len=1500,rad=Math.PI/180;ray.setAttribute('x1',cx);ray.setAttribute('y1',cy);ray.setAttribute('x2',cx+len*Math.sin(r.az*rad));ray.setAttribute('y2',cy-len*Math.cos(r.az*rad));
  marks.forEach(function(m,i){var on=i===idx;m.c.style.fill=on?'var(--accent)':'var(--panel)';m.t.style.fill=on?'var(--panel)':'var(--fg)';m.c.setAttribute('r',on?20:15);m.c.style.strokeDasharray=(i===a&&!on)?'5 4':'';if(on)svg.appendChild(m.g);});
  Array.prototype.forEach.call(sb.children,function(tr){tr.className=(n>=+tr.dataset.from&&n<=+tr.dataset.to)?'now':'';});
