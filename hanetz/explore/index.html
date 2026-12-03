@@ -142,7 +142,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
       <ul id="qList"></ul>
       <div class="place" id="placeName"></div>
       <div class="map" id="map" role="application" aria-label="Map. Click to move the pin. Drag the square corners to change the outline."></div>
-      <div class="key"><span style="color:#a5531b"><i style="background:#a5531b"></i>Your spot (pin)</span><span style="color:#3b6d3a"><i style="background:#3b6d3a"></i>Earliest inside the outline</span><span style="color:#1f5f7a"><i style="background:#1f5f7a"></i>Earliest beyond it</span><span>Solid line: the edge of the town. Dashed line: the limit beyond it.</span></div>
+      <div class="key"><span style="color:#a5531b"><i style="background:#a5531b"></i>Your spot (pin)</span><span style="color:#3b6d3a"><i style="background:#3b6d3a"></i>Earliest in the town</span><span style="color:#1f5f7a"><i style="background:#1f5f7a"></i>Earliest beyond it</span><span>Solid line: around the town. Dashed line: about how far beyond it the search goes.</span></div>
       <p class="note" id="edgeNote"></p>
       <div class="row" style="margin-top:10px">
         <button class="btn" id="edgeBtn" type="button">Find the edge again around the pin</button>
@@ -169,16 +169,17 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
         <div class="field"><label for="f-near">Ignore anything closer than (m)</label><input id="f-near" type="number" min="0" max="1000" step="25" inputmode="decimal"></div>
         <div class="field"><label for="f-tz">Time zone (leave empty to use the place's own)</label><input id="f-tz" type="text" spellcheck="false" placeholder="found automatically"></div>
       </div>
-      <p class="hint">The Rav's rule is up to 1,000 m beyond the last buildings. Set it to 0 to stay inside the edge. "Ignore anything closer than" lets each spot see past the buildings right next to it, since buildings do not count.</p>
+      <p class="hint">The Rav's rule is up to 1,000 m beyond the last buildings. Set it to 0 to stay inside the town. "Ignore anything closer than" is used only where the terrain comes from Mapzen, which can include buildings; with FABDEM, which is bare ground, nothing is ignored.</p>
     </section>
 
     <section class="panel about">
       <h2>How this works, and how far to trust it</h2>
       <p><b>The three answers.</b> Your spot is wherever the pin stands, for example a shul. The earliest inside the outline is the first place in the town where the sun is seen. The earliest beyond it allows the extra distance set above, which is where Rav Keller's vantage points lie for Ramat Shlomo.</p>
-      <p><b>The edge.</b> The page loads the buildings within 2.5 km of the pin from OpenStreetMap and joins every building to any other within 60 m, starting from the one nearest the pin. The outline is drawn around that group. It is only as good as the map: where OpenStreetMap is missing buildings, the edge will be wrong, so drag it. In a big city the buildings never stop, so there is no edge to find.</p>
-      <p><b>The search.</b> The page lays a grid of up to about 4,000 spots over the outline and the band around it, looks from each one toward where the sun comes up, then works out the best 20 inside and the best 20 overall exactly, with a skyline traced out to 80 km.</p>
-      <p><b>The data.</b> Heights come from worldwide terrain tiles of about 30 m (Mapzen Terrain Tiles on AWS, built mostly from SRTM). They describe the surface, so they partly include buildings and trees. To stand on the ground and not on a roof, each spot takes the lowest height within about 25 m of it, and anything closer than the distance set above is ignored. Air at sunrise comes from the Open-Meteo forecast when the date is within about two weeks. Places are found with OpenStreetMap Nominatim.</p>
-      <p><b>How good is it.</b> For Ramat Shlomo, where we have a careful bare-ground model, this kind of tracing was within about a minute on most days and two minutes on nine days out of ten. Elsewhere, treat it as an estimate to play with, not a luach.</p>
+      <p><b>The edge.</b> The page loads the buildings within 2.5 km of the pin from OpenStreetMap, with their outlines, and joins every building to any other whose wall is within 60 m of its wall, starting from the one nearest the pin. The town&rsquo;s outline follows the outer walls of that group, closing the gaps of less than 60 m between buildings. A spot counts as in the town when it is inside that outline or up to 35 m beyond it, and the distance beyond is measured from the walls, the same way as the Ramat Shlomo calculator. This is only as good as the map: where OpenStreetMap is missing buildings, the town will come out too small. You can drag the line around the town to use your own outline instead. In a big city the buildings never stop, so there is no edge to find.</p>
+      <p><b>The search.</b> The page lays a grid of up to about 4,000 spots over the town and the band around it, looks from each one toward where the sun comes up, then works out the best 20 inside and the best 20 overall exactly, with a skyline traced out to 80 km, and finally closes in on the two winners to within 5 m.</p>
+      <p><b>The data.</b> In Israel, and nearby as far as the skyline reaches, heights come from FABDEM, the same 30 m bare-ground model the Ramat Shlomo calculator uses, with buildings and trees removed, at its own grid. Everywhere else they come from Mapzen Terrain Tiles on AWS, built mostly from SRTM, which describe the surface and so partly include buildings and trees; there each spot takes the lowest height within about 25 m of it, and anything closer than the distance set above is ignored. Each answer says which terrain it used. Air at sunrise comes from the Open-Meteo forecast when the date is within about two weeks. Places are found with OpenStreetMap Nominatim.</p>
+      <p><b>Credit.</b> FABDEM V1-2 (Hawker, Neal and others, University of Bristol and Fathom), licensed CC BY-NC-SA 4.0. FABDEM is produced using Copernicus WorldDEM-30 &copy; DLR e.V. The chunks this page reads were prepared from it for this page and carry the same licence.</p>
+      <p><b>How good is it.</b> Where FABDEM is used, the page works from the same terrain as the Ramat Shlomo calculator; for Ramat Shlomo its answers come within a few seconds of the calculator's. Where only Mapzen is available, treat it as an estimate to play with, not a luach. Either way it cannot be better than a 30 m terrain model and OpenStreetMap's buildings.</p>
     </section>
   </div>
 </div>
@@ -373,9 +374,11 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
   var E = window.HanetzEngine;
   var RE = 6371000, KREF = 0.13, D2R = Math.PI / 180, EYE = 1.7, MPD = 111195;
   var TILE_URL = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/';
+  /* FABDEM V1-2 bare-ground heights, prepared for this page in 0.1 degree chunks (see the note at the bottom). */
+  var DEM_URL = 'https://pub-75904c6ec4a240bbaa60162b9258ba52.r2.dev/hanetz-dem/fabdem-v1-2/';
   var OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
   var OVERPASS_LATE = ['https://overpass.private.coffee/api/interpreter'];
-  var FETCH_R = 2500, LINK = 60, SECTORS = 24, MAX_SPOTS = 4000, TOP = 20;
+  var FETCH_R = 2500, LINK = 60, EDGE = 35, SECTORS = 24, MAX_SPOTS = 4000, TOP = 20;
   var DEF = { pin: [31.8111, 35.2175], margin: 1000, near: 100 };
 
   function $(id) { return document.getElementById(id); }
@@ -413,17 +416,57 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     var i = ((py - ty * 256) * 256 + (px - tx * 256)) * 4;
     return dd[i] * 256 + dd[i + 1] + dd[i + 2] / 256 - 32768;
   }
+  /* FABDEM chunk: 361 x 361 heights at FABDEM's own 1 arc-second grid, Terrarium-encoded, file {la10}_{lo10}.png.
+     Row 0 is latitude (la10 + 1) / 10, column 0 is longitude lo10 / 10. A missing chunk (404) means: use Mapzen there. */
+  var FD = { wait: {}, data: {}, miss: {} }, SRC = { fd: 0, mz: 0 }, LASTFD = false;
+  function fdLoad(key) {
+    if (FD.wait[key]) return FD.wait[key];
+    FD.wait[key] = (DEM_URL.indexOf('__') === 0 ? Promise.reject(new Error('off')) : fetch(DEM_URL + key + '.png'))
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.blob(); })
+      .then(function (b) { return createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); })
+      .then(function (bmp) {
+        var c = document.createElement('canvas'); c.width = 361; c.height = 361; var g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(bmp, 0, 0);
+        var px = g.getImageData(0, 0, 361, 361).data, h = new Float32Array(361 * 361);
+        for (var i = 0; i < h.length; i++) h[i] = px[4 * i] * 256 + px[4 * i + 1] + px[4 * i + 2] / 256 - 32768;
+        FD.data[key] = h;
+      })
+      .catch(function () { FD.data[key] = null; });
+    return FD.wait[key];
+  }
+  /* undefined: chunk not asked for yet; null: no FABDEM here; a number: the bare-ground height. */
+  function fdElev(lat, lon) {
+    var la10 = Math.floor(lat * 10), lo10 = Math.floor(lon * 10), k = la10 + '_' + lo10, d = FD.data[k];
+    if (d === undefined) { FD.miss[k] = 1; return undefined; }
+    if (d === null) return null;
+    var r = ((la10 + 1) / 10 - lat) * 3600, c = (lon - lo10 / 10) * 3600, r0 = Math.min(359, Math.floor(r)), c0 = Math.min(359, Math.floor(c)), fr = r - r0, fc = c - c0, i = r0 * 361 + c0;
+    return d[i] * (1 - fr) * (1 - fc) + d[i + 1] * (1 - fr) * fc + d[i + 361] * fr * (1 - fc) + d[i + 362] * fr * fc;
+  }
+  function anyMiss() { return Object.keys(TT.miss).length + Object.keys(FD.miss).length > 0; }
   function elev(lat, lon, z) {
+    var f = fdElev(lat, lon);
+    if (f === undefined) { LASTFD = false; return NaN; }
+    if (f !== null) { LASTFD = true; return f; }
+    LASTFD = false;
+    return elevMZ(lat, lon, z);
+  }
+  function elevMZ(lat, lon, z) {
     var p = ttXY(lat, lon, z), fx = p[0] * 256 - 0.5, fy = p[1] * 256 - 0.5, x0 = Math.floor(fx), y0 = Math.floor(fy), ax = fx - x0, ay = fy - y0;
     return pix(z, x0, y0) * (1 - ax) * (1 - ay) + pix(z, x0 + 1, y0) * ax * (1 - ay) + pix(z, x0, y0 + 1) * (1 - ax) * ay + pix(z, x0 + 1, y0 + 1) * ax * ay;
   }
-  /* Ground under a spot: the lowest of the 3 by 3 pixels around it (about 50 m across), so a roof is not taken as the ground. */
+  /* Ground under a spot. With FABDEM: the bare-ground height itself. With Mapzen: the lowest of the 3 by 3 pixels around it
+     (about 50 m across), so a roof is not taken as the ground. */
   function groundAt(lat, lon) {
+    var f = fdElev(lat, lon);
+    if (f === undefined) return NaN;
+    if (f !== null) return f;
     var p = ttXY(lat, lon, 13), px = Math.floor(p[0] * 256), py = Math.floor(p[1] * 256), m = Infinity;
     for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) { var h = pix(13, px + dx, py + dy); if (isNaN(h)) return NaN; if (h < m) m = h; }
     return m;
   }
-  function loadMissing() { var keys = Object.keys(TT.miss); TT.miss = {}; return Promise.all(keys.map(ttLoad)).then(function () { TC.z = -1; return keys.length; }); }
+  function loadMissing() {
+    var keys = Object.keys(TT.miss), fk = Object.keys(FD.miss); TT.miss = {}; FD.miss = {};
+    return Promise.all(keys.map(ttLoad).concat(fk.map(fdLoad))).then(function () { TC.z = -1; return keys.length + fk.length; });
+  }
   function stepsFor(near) { var a = [], d = 0; while (d < 80000) { d += d < 5000 ? 30 : d < 30000 ? 60 : 150; if (d >= near) a.push(d); } return a; }
   /* Highest angle of the ground along one direction, from an eye at height h0. Returns [degrees, meters away]. */
   function ray(lat, lon, h0, azDeg, steps, sea) {
@@ -433,6 +476,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
       var s2 = sl * cd + cl * sd * ca, la2 = Math.asin(s2), lo2 = lo1 + Math.atan2(sa * sd * cl, cd - sl * s2);
       var h = elev(la2 / D2R, lo2 / D2R, d < 6000 ? 13 : 11);
       if (h !== h) continue;
+      if (LASTFD) SRC.fd++; else { SRC.mz++; if (d < S.near) continue; }
       if (sea && h < 0) h = 0;
       var a = Math.atan((h - h0 - d * d * (1 - KREF) / (2 * RE)) / d) / D2R;
       if (a > best) { best = a; bd = d; }
@@ -459,8 +503,69 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     return Math.sqrt(m);
   }
 
+  /* Shortest distance between the walls of two buildings (0 if they touch or overlap). */
+  function segPt(px, py, ax, ay, bx, by) { var dx = bx - ax, dy = by - ay, l = dx * dx + dy * dy, t = l ? ((px - ax) * dx + (py - ay) * dy) / l : 0; t = t < 0 ? 0 : t > 1 ? 1 : t; return Math.hypot(ax + t * dx - px, ay + t * dy - py); }
+  function wallDist(x, y, w) {
+    var m = Infinity, c = false;
+    for (var i = 0, j = w.length - 1; i < w.length; j = i++) {
+      var a = w[i], b = w[j];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c;
+      var d = segPt(x, y, a[0], a[1], b[0], b[1]); if (d < m) m = d;
+    }
+    return c ? 0 : m;
+  }
+  function wallGap(A, B) { var m = Infinity, k; for (k = 0; k < A.length; k++) m = Math.min(m, wallDist(A[k][0], A[k][1], B)); for (k = 0; k < B.length; k++) m = Math.min(m, wallDist(B[k][0], B[k][1], A)); return m; }
+  /* Distance from a point to the nearest wall of the town's buildings (xy around the current origin). */
+  function nearestWall(x, y, BW) {
+    var m = Infinity;
+    for (var k = 0; k < BW.length; k++) { var b = BW[k]; if (Math.max(b.x0 - x, 0, x - b.x1, b.y0 - y, 0, y - b.y1) >= m) continue; var d = wallDist(x, y, b.w); if (d < m) { m = d; if (!m) break; } }
+    return m;
+  }
+
+  /* The town as a mask: the outline along the outer walls of its buildings (gaps of less than LINK closed), everything
+     inside it, and EDGE metres beyond it. Built on a fine grid with exact distance transforms. */
+  function edt(mask, val, nx, ny) {
+    var INF = 1e20, n = Math.max(nx, ny), f = new Float64Array(n), d = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1), out = new Float64Array(nx * ny), i, j;
+    function dt1(len) {
+      var k = 0, q, s; v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (q = 1; q < len; q++) { s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); } k++; v[k] = q; z[k] = s; z[k + 1] = INF; }
+      k = 0; for (q = 0; q < len; q++) { while (z[k + 1] < q) k++; d[q] = (q - v[k]) * (q - v[k]) + f[v[k]]; }
+    }
+    for (i = 0; i < nx; i++) { for (j = 0; j < ny; j++) f[j] = mask[j * nx + i] === val ? 0 : INF; dt1(ny); for (j = 0; j < ny; j++) out[j * nx + i] = d[j]; }
+    for (j = 0; j < ny; j++) { for (i = 0; i < nx; i++) f[i] = out[j * nx + i]; dt1(nx); for (i = 0; i < nx; i++) out[j * nx + i] = d[i]; }
+    return out;
+  }
+  function townMask(BW) {
+    var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, pad = LINK + EDGE + 20, k, i, j;
+    BW.forEach(function (b) { x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); y0 = Math.min(y0, b.y0); y1 = Math.max(y1, b.y1); });
+    x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    var res = Math.max(2.5, Math.max(x1 - x0, y1 - y0) / 1400), nx = Math.ceil((x1 - x0) / res), ny = Math.ceil((y1 - y0) / res), B = new Uint8Array(nx * ny);
+    BW.forEach(function (b) {
+      var q = b.w;
+      for (j = Math.max(0, Math.floor((b.y0 - y0) / res)); j <= Math.min(ny - 1, Math.ceil((b.y1 - y0) / res)); j++) {
+        var y = y0 + (j + 0.5) * res, xs = [];
+        for (var a = 0, c = q.length - 1; a < q.length; c = a++) { var p1 = q[a], p2 = q[c]; if ((p1[1] > y) !== (p2[1] > y)) xs.push(p1[0] + (y - p1[1]) * (p2[0] - p1[0]) / (p2[1] - p1[1])); }
+        xs.sort(function (u, w) { return u - w; });
+        for (var t = 0; t + 1 < xs.length; t += 2) for (i = Math.max(0, Math.ceil((xs[t] - x0) / res - 0.5)); i <= Math.min(nx - 1, Math.floor((xs[t + 1] - x0) / res - 0.5)); i++) B[j * nx + i] = 1;
+      }
+      q.forEach(function (p) { var ii = Math.floor((p[0] - x0) / res), jj = Math.floor((p[1] - y0) / res); if (ii >= 0 && ii < nx && jj >= 0 && jj < ny) B[jj * nx + ii] = 1; });
+    });
+    var rc = Math.pow(LINK / 2 / res, 2), re = Math.pow(EDGE / res, 2), D = edt(B, 1, nx, ny), Dil = new Uint8Array(nx * ny);
+    for (k = 0; k < D.length; k++) Dil[k] = D[k] <= rc ? 1 : 0;
+    D = edt(Dil, 0, nx, ny); var Clo = new Uint8Array(nx * ny);
+    for (k = 0; k < D.length; k++) Clo[k] = (D[k] > rc || B[k]) ? 1 : 0;
+    var outside = new Uint8Array(nx * ny), st = [];
+    for (i = 0; i < nx; i++) st.push(i, (ny - 1) * nx + i);
+    for (j = 0; j < ny; j++) st.push(j * nx, j * nx + nx - 1);
+    while (st.length) { k = st.pop(); if (outside[k] || Clo[k]) continue; outside[k] = 1; i = k % nx; j = (k - i) / nx; if (i > 0) st.push(k - 1); if (i < nx - 1) st.push(k + 1); if (j > 0) st.push(k - nx); if (j < ny - 1) st.push(k + nx); }
+    var Fill = new Uint8Array(nx * ny); for (k = 0; k < Fill.length; k++) Fill[k] = outside[k] ? 0 : 1;
+    D = edt(Fill, 1, nx, ny); var N = new Uint8Array(nx * ny); for (k = 0; k < D.length; k++) N[k] = D[k] <= re ? 1 : 0;
+    return { x0: x0, y0: y0, res: res, nx: nx, ny: ny, N: N };
+  }
+  function inTown(T, x, y) { var i = Math.floor((x - T.x0) / T.res), j = Math.floor((y - T.y0) / T.res); return i >= 0 && j >= 0 && i < T.nx && j < T.ny && T.N[j * T.nx + i] === 1; }
+
   /* ---- State ---- */
-  var S = { pin: DEF.pin.slice(), edge: null, center: null, margin: DEF.margin, near: DEF.near, date: todayLocal(), tz: '', tzAuto: '' };
+  var S = { pin: DEF.pin.slice(), edge: null, center: null, bld: null, bmode: false, margin: DEF.margin, near: DEF.near, date: todayLocal(), tz: '', tzAuto: '' };
   var map, pinM, edgeL, marginL, vtxG, midG, resG;
 
   /* ---- Map ---- */
@@ -475,6 +580,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     pinM.on('dragend', function () { var p = pinM.getLatLng(); S.pin = [p.lat, p.lng]; changed(); });
     map.on('click', function (e) { setPin(e.latlng.lat, e.latlng.lng); changed(); });
   }
+  function ownEdge() { if (S.bmode) { S.bmode = false; $('edgeNote').className = 'note'; $('edgeNote').textContent = 'Using your own outline: "inside" is inside the line, and the distance beyond is measured from the line. Press "Find the edge again" to go back to the buildings.'; } }
   function setPin(lat, lon) { S.pin = [+lat.toFixed(5), +lon.toFixed(5)]; pinM.setLatLng(S.pin); }
   function drawEdge() {
     vtxG.clearLayers(); midG.clearLayers();
@@ -483,11 +589,11 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     S.edge.forEach(function (p, i) {
       var m = L.marker(p, { draggable: true, icon: icon('ic-vtx', 12), title: 'Drag to move. Right-click or long-press to remove.' }).addTo(vtxG);
       m.on('drag', function () { var q = m.getLatLng(); S.edge[i] = [q.lat, q.lng]; edgeL.setLatLngs(S.edge); });
-      m.on('dragend', function () { drawEdge(); changed(); });
-      m.on('contextmenu dblclick', function (e) { if (e.originalEvent) L.DomEvent.preventDefault(e.originalEvent); if (S.edge.length > 3) { S.edge.splice(i, 1); drawEdge(); changed(); } });
+      m.on('dragend', function () { ownEdge(); drawEdge(); changed(); });
+      m.on('contextmenu dblclick', function (e) { if (e.originalEvent) L.DomEvent.preventDefault(e.originalEvent); if (S.edge.length > 3) { S.edge.splice(i, 1); ownEdge(); drawEdge(); changed(); } });
       var n = S.edge[(i + 1) % S.edge.length];
       var mid = L.marker([(p[0] + n[0]) / 2, (p[1] + n[1]) / 2], { draggable: true, icon: icon('ic-mid', 10), title: 'Drag to add a corner here.' }).addTo(midG);
-      mid.on('dragend', function () { var q = mid.getLatLng(); S.edge.splice(i + 1, 0, [q.lat, q.lng]); drawEdge(); changed(); });
+      mid.on('dragend', function () { var q = mid.getLatLng(); S.edge.splice(i + 1, 0, [q.lat, q.lng]); ownEdge(); drawEdge(); changed(); });
     });
     drawMargin();
   }
@@ -537,11 +643,17 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
 
   /* ---- The edge: buildings joined to each other within 60 m, starting from the one nearest the pin ---- */
   function overpass(lat, lon) {
-    var q = '[out:json][timeout:25];way["building"](around:' + FETCH_R + ',' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out tags center qt;';
+    var q = '[out:json][timeout:25];way["building"](around:' + FETCH_R + ',' + lat.toFixed(5) + ',' + lon.toFixed(5) + ');out geom qt;';
     function one(url, ctl) {
       return fetch(url, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, signal: ctl.signal })
         .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
-        .then(function (j) { if (!j || !j.elements) throw new Error('shape'); return j.elements.filter(function (e) { return e.center; }).map(function (e) { return [e.center.lat, e.center.lon]; }); });
+        .then(function (j) {
+          if (!j || !j.elements) throw new Error('shape');
+          return j.elements.filter(function (e) { return e.geometry && e.geometry.length > 2; }).map(function (e) {
+            var g = e.geometry.map(function (p) { return [p.lat, p.lon]; }), a = 0, b = 0; g.forEach(function (p) { a += p[0]; b += p[1]; });
+            return { c: [a / g.length, b / g.length], g: g };
+          });
+        });
     }
     function race(urls, ms) {
       var ctls = urls.map(function () { return new AbortController(); });
@@ -564,13 +676,13 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     overpass(lat, lon).then(function (pts) {
       if (my !== edgeSeq) return;
       var r = outline(lat, lon, pts);
-      S.edge = r.edge; S.center = r.center; drawEdge();
+      S.edge = r.edge; S.center = r.center; S.bld = r.bld || null; S.bmode = !!r.bld; drawEdge();
       var bnd = marginL.getLatLngs()[0]; map.fitBounds(L.latLngBounds(bnd && bnd.length ? bnd : S.edge).pad(0.05), { maxZoom: 16 });
       note.textContent = r.note; if (r.warn) note.className = 'note warn';
       changed();
     }, function () {
       if (my !== edgeSeq) return;
-      circleEdge(lat, lon, 300);
+      S.bld = null; S.bmode = false; circleEdge(lat, lon, 300);
       note.className = 'note warn'; note.textContent = 'The building data could not be loaded (the free servers are sometimes busy). A 300 m circle is drawn instead. Drag its corners to the edge of the town, or press "Find the edge again" in a minute.';
       changed();
     });
@@ -582,9 +694,12 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
   }
   function outline(lat, lon, pts) {
     setOrigin(lat, lon);
-    var P = pts.map(function (p) { return xy(p[0], p[1]); }), n = P.length;
+    var P = pts.map(function (p) { return xy(p.c[0], p.c[1]); }), n = P.length;
     if (!n) return fallback('OpenStreetMap has no buildings drawn within ' + FETCH_R / 1000 + ' km of the pin.');
-    var grid = {}, cell = LINK, i, best = -1, bd = Infinity;
+    var W = pts.map(function (p) { return p.g.map(function (q) { return xy(q[0], q[1]); }); });
+    var RAD = W.map(function (w, k) { var m = 0; w.forEach(function (q) { m = Math.max(m, Math.hypot(q[0] - P[k][0], q[1] - P[k][1])); }); return m; });
+    var rmax = Math.min(150, Math.max.apply(null, RAD));
+    var grid = {}, cell = LINK + 2 * rmax, i, best = -1, bd = Infinity;
     for (i = 0; i < n; i++) { var k = Math.floor(P[i][0] / cell) + ',' + Math.floor(P[i][1] / cell); (grid[k] = grid[k] || []).push(i); var d = Math.hypot(P[i][0], P[i][1]); if (d < bd) { bd = d; best = i; } }
     if (bd > 400) return fallback('The nearest building in OpenStreetMap is ' + fmtDist(bd) + ' from the pin. Move the pin into the town and press "Find the edge again".');
     var inC = new Uint8Array(n), queue = [best], members = []; inC[best] = 1;
@@ -593,7 +708,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
       var cx = Math.floor(P[a][0] / cell), cy = Math.floor(P[a][1] / cell);
       for (var gx = cx - 1; gx <= cx + 1; gx++) for (var gy = cy - 1; gy <= cy + 1; gy++) {
         var g = grid[gx + ',' + gy]; if (!g) continue;
-        for (var q = 0; q < g.length; q++) { var b = g[q]; if (!inC[b] && Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]) <= LINK) { inC[b] = 1; queue.push(b); } }
+        for (var q = 0; q < g.length; q++) { var b = g[q]; if (!inC[b] && Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]) - RAD[a] - RAD[b] <= LINK && wallGap(W[a], W[b]) <= LINK) { inC[b] = 1; queue.push(b); } }
       }
     }
     var capped = false, rad = [], m, sx = 0, sy = 0;
@@ -608,10 +723,11 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     var edge = [];
     for (i = 0; i < SECTORS; i++) { var ang = (i + 0.5) * (360 / SECTORS) * D2R, rr = rad[i] + 20; edge.push(ll(c[0] + rr * Math.sin(ang), c[1] + rr * Math.cos(ang))); }
     var center = ll(c[0], c[1]);
-    var txt = 'Outline drawn around ' + members.length.toLocaleString('en') + ' buildings that join one another within ' + LINK + ' m, starting from the one nearest the pin (OpenStreetMap data). Drag the corners to fix it.';
+    var bld = members.map(function (j) { return pts[j].g; });
+    var txt = 'Found ' + members.length.toLocaleString('en') + ' buildings that lie within ' + LINK + ' m of one another, wall to wall, starting from the one nearest the pin (OpenStreetMap data). "In the town" means inside the outline along their outer walls (gaps under ' + LINK + ' m closed) or up to ' + EDGE + ' m beyond it, and the distance beyond is measured from their walls. The line around them is only a guide; drag a corner to use your own outline instead.';
     if (!capped && members.length < 60) { txt = 'Only ' + members.length + ' buildings join up here. OpenStreetMap is probably missing many of the buildings in this place (common outside Israel and Europe), so this outline is likely too small. Drag the corners out to the real edge of the town. ' + txt; capped = true; }
     if (capped && members.length >= 60) txt = 'The buildings keep going past the ' + FETCH_R / 1000 + ' km that was loaded, so this place has no clear edge (a big city, or towns that run into each other). The outline below is cut off at that distance. Drag it to the area you mean. ' + txt;
-    return { edge: edge, center: center, note: txt, warn: capped };
+    return { edge: edge, center: center, note: txt, warn: capped, bld: bld };
     function fallback(msg) { setOrigin(lat, lon); var e = []; for (var k = 0; k < 12; k++) { var a2 = k * 30 * D2R; e.push(ll(300 * Math.sin(a2), 300 * Math.cos(a2))); } return { edge: e, center: [lat, lon], note: msg + ' A 300 m circle is drawn instead; drag its corners.', warn: true }; }
   }
 
@@ -634,6 +750,8 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     }
     return null;
   }
+
+  function srcName() { return SRC.fd && !SRC.mz ? 'FABDEM' : SRC.mz && !SRC.fd ? 'Mapzen' : SRC.fd + SRC.mz ? 'FABDEM ' + Math.round(100 * SRC.fd / (SRC.fd + SRC.mz)) + '%, Mapzen for the rest' : ''; }
 
   /* ---- Sunrise over a traced skyline, for one spot ---- */
   var WIN = 4, WSTEP = 0.5;
@@ -677,18 +795,23 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     var az0 = flat.az, saz = Math.sin(az0 * D2R), caz = Math.cos(az0 * D2R);
     setOrigin(pin[0], pin[1]);
     var P = S.edge.map(function (p) { return xy(p[0], p[1]); });
+    var BW = null;
+    if (S.bmode && S.bld) BW = S.bld.map(function (g) { var w = g.map(function (q) { return xy(q[0], q[1]); }), b = { w: w, x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }; w.forEach(function (q) { b.x0 = Math.min(b.x0, q[0]); b.x1 = Math.max(b.x1, q[0]); b.y0 = Math.min(b.y0, q[1]); b.y1 = Math.max(b.y1, q[1]); }); return b; });
+    var TM = BW ? townMask(BW) : null;
+    function zone(x, y) { if (BW) { var d = nearestWall(x, y, BW); return { inside: inTown(TM, x, y), beyond: d }; } var ins = inPoly(x, y, P); return { inside: ins, beyond: ins ? 0 : distPoly(x, y, P) }; }
     var x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
     P.forEach(function (p) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); });
     x0 -= S.margin; x1 += S.margin; y0 -= S.margin; y1 += S.margin;
     var spacing = Math.max(25, Math.sqrt(((x1 - x0) * (y1 - y0)) / (MAX_SPOTS * 1.3)));
     var spots = [];
     for (var gx = x0; gx <= x1; gx += spacing) for (var gy = y0; gy <= y1; gy += spacing) {
-      var inside = inPoly(gx, gy, P), dd = inside ? 0 : distPoly(gx, gy, P);
-      if (inside || dd <= S.margin) { var q = ll(gx, gy); spots.push({ lat: q[0], lon: q[1], x: gx, y: gy, inside: inside, beyond: dd }); }
+      var zz = zone(gx, gy);
+      if (zz.inside || zz.beyond <= S.margin) { var q = ll(gx, gy); spots.push({ lat: q[0], lon: q[1], x: gx, y: gy, inside: zz.inside, beyond: zz.beyond }); }
     }
     status('Loading terrain...');
     /* Load the tiles the rays will cross: a 3 by 3 lattice over the area, in the directions the sun can rise. */
-    var steps = stepsFor(S.near);
+    var steps = stepsFor(0);
+    SRC.fd = 0; SRC.mz = 0;
     for (var a = 0; a <= 2; a++) for (var b = 0; b <= 2; b++) {
       var o2 = ll(x0 + (x1 - x0) * a / 2, y0 + (y1 - y0) * b / 2); groundAt(o2[0], o2[1]);
       [-WIN, 0, WIN].forEach(function (dz) { ray(o2[0], o2[1], 0, az0 + dz, steps, false); });
@@ -711,7 +834,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
         sp.g = g; sp.score = rr[0] - (sp.x * saz + sp.y * caz) / MPD;
         if (s % 200 === 199) { status('Checking ' + spots.length.toLocaleString('en') + ' spots, ' + Math.round(100 * s / spots.length) + '%'); await sleep(0); if (my !== run.seq) return; }
       }
-      if (!Object.keys(TT.miss).length) break;
+      if (!anyMiss()) break;
       status('Loading more terrain...'); await loadMissing(); if (my !== run.seq) return;
     }
     /* Pass 2: the best spots inside and beyond the edge, and the pin, worked out properly. */
@@ -719,22 +842,56 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     var ins = ok.filter(function (x) { return x.inside; }).sort(function (p, q) { return p.score - q.score; }).slice(0, TOP);
     var all = ok.slice().sort(function (p, q) { return p.score - q.score; }).slice(0, TOP);
     var cand = ins.concat(all.filter(function (x) { return ins.indexOf(x) < 0; }));
-    var pinSpot = { lat: pin[0], lon: pin[1], x: 0, y: 0, inside: inPoly(0, 0, P), beyond: 0, pin: true };
+    var pz = zone(0, 0), pinSpot = { lat: pin[0], lon: pin[1], x: 0, y: 0, inside: pz.inside, beyond: pz.beyond, pin: true };
     cand.push(pinSpot);
     var gp = groundAt(pin[0], pin[1]);
+    function airT(g) { return wnow ? wnow[0] : 15 - 0.0065 * g; }
+    function airP(g) { return wnow ? wnow[1] * Math.exp(-(g - (gp || g)) / 8434) : 1013.25 * Math.exp(-g / 8434); }
     for (var k2 = 0; k2 < cand.length; k2++) {
       var cs = cand[k2], cg = groundAt(cs.lat, cs.lon);
       for (var tries = 0; tries < 3 && cg !== cg; tries++) { await loadMissing(); cg = groundAt(cs.lat, cs.lon); }
       if (cg !== cg) continue;
       cs.g = cg;
       var win = windowRays(cs.lat, cs.lon, cg + EYE, az0, steps, cg >= 0);
-      if (Object.keys(TT.miss).length) { await loadMissing(); if (my !== run.seq) return; win = windowRays(cs.lat, cs.lon, cg + EYE, az0, steps, cg >= 0); }
-      var Tc = wnow ? wnow[0] : 15 - 0.0065 * cg, Pc = wnow ? wnow[1] * Math.exp(-(cg - (gp || cg)) / 8434) : 1013.25 * Math.exp(-cg / 8434);
-      cs.r = riseOver(cs.lat, cs.lon, Tc, Pc, win, dt);
+      SRC.fd = 0; SRC.mz = 0;
+      if (anyMiss()) { await loadMissing(); if (my !== run.seq) return; SRC.fd = 0; SRC.mz = 0; win = windowRays(cs.lat, cs.lon, cg + EYE, az0, steps, cg >= 0); }
+      cs.src = srcName();
+      cs.r = riseOver(cs.lat, cs.lon, airT(cg), airP(cg), win, dt);
       if (k2 % 5 === 4) { status('Working out the best spots, ' + Math.round(100 * k2 / cand.length) + '%'); await sleep(0); if (my !== run.seq) return; }
     }
     var bestIn = null, bestAll = null;
     cand.forEach(function (x) { if (x.pin || !x.r) return; if (x.inside && (!bestIn || x.r.ms < bestIn.r.ms)) bestIn = x; if (!bestAll || x.r.ms < bestAll.r.ms) bestAll = x; });
+    /* Close in on each winner: try the spots around it 20 m, then 10 m, then 5 m apart, keeping to its zone. */
+    async function evalAt(x, y, insideOnly) {
+      var zz = zone(x, y); if (insideOnly ? !zz.inside : !(zz.inside || zz.beyond <= S.margin)) return null;
+      var q = ll(x, y), g = groundAt(q[0], q[1]);
+      if (g !== g) { await loadMissing(); g = groundAt(q[0], q[1]); if (g !== g) return null; }
+      SRC.fd = 0; SRC.mz = 0;
+      var w2 = windowRays(q[0], q[1], g + EYE, az0, steps, g >= 0);
+      if (anyMiss()) { await loadMissing(); SRC.fd = 0; SRC.mz = 0; w2 = windowRays(q[0], q[1], g + EYE, az0, steps, g >= 0); }
+      var r = riseOver(q[0], q[1], airT(g), airP(g), w2, dt); if (!r) return null;
+      return { lat: q[0], lon: q[1], x: x, y: y, inside: zz.inside, beyond: zz.beyond, g: g, r: r, src: srcName() };
+    }
+    async function refine(b, insideOnly) {
+      if (!b || !b.r) return b;
+      for (var si = 0; si < 3; si++) {
+        var st = [20, 10, 5][si];
+        for (var it = 0; it < 8; it++) {
+          var better = null;
+          for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) {
+            if (!dx && !dy) continue;
+            var e = await evalAt(b.x + dx * st, b.y + dy * st, insideOnly); if (my !== run.seq) return b;
+            if (e && e.r.ms < (better || b).r.ms - 50) better = e;
+          }
+          if (!better) break; b = better;
+        }
+      }
+      return b;
+    }
+    status('Closing in on the best spots...');
+    bestIn = await refine(bestIn, true); if (my !== run.seq) return;
+    var ba = await refine(bestAll, false); if (my !== run.seq) return;
+    if (ba && ba.r && (!bestIn || ba.r.ms <= bestIn.r.ms)) bestAll = ba; else bestAll = bestIn;
     var std = E.findSunrise(E.standardOpts({ lat: pin[0], lon: pin[1] }), dt[0], dt[1], dt[2]);
     render({ pin: pinSpot, bestIn: bestIn, bestAll: bestAll, std: std, tz: tz, wx: wnow, n: spots.length, spacing: spacing, secs: (performance.now() - t0) / 1000 });
   }
@@ -744,16 +901,16 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     var ref = R.bestIn && R.bestIn.r ? R.bestIn.r.ms : null;
     function detail(x) {
       if (!x.r) return 'The sun does not clear the skyline from here.';
-      return 'Ground about ' + Math.round(x.g) + ' m. The sun comes up over ground ' + fmtDist(x.r.dist) + ' away' + (x.r.dist < 300 ? ', which is very close: a hillside, or buildings in the data (raise "Ignore anything closer than" to look past buildings)' : '') + '. (' + x.lat.toFixed(5) + ', ' + x.lon.toFixed(5) + ')';
+      return 'Ground about ' + Math.round(x.g) + ' m. The sun comes up over ground ' + fmtDist(x.r.dist) + ' away' + (x.r.dist < 300 && x.src !== 'FABDEM' ? ', which is very close: a hillside, or buildings in the data (raise "Ignore anything closer than" to look past buildings)' : '') + '. (' + x.lat.toFixed(5) + ', ' + x.lon.toFixed(5) + ')' + (x.src ? ' Terrain: ' + (x.src === 'FABDEM' ? 'FABDEM, bare ground.' : x.src === 'Mapzen' ? 'Mapzen (surface, may include buildings and trees).' : x.src + '.') : '');
     }
     function row(cls, title, x, extra, btn) {
       var t = x && x.r ? fmtTime(x.r.ms, tz) : '--:--:--', d = x && x.r && ref ? signed((x.r.ms - ref) / 1000) : '';
       rows.push('<tr class="' + cls + '"><td><b>' + title + '</b><div class="small">' + (x ? detail(x) : 'Not found.') + (extra ? ' ' + extra : '') + '</div>' + (btn && x && x.r ? '<button class="btn small-btn" type="button" data-go="' + x.lat + ',' + x.lon + '">Move the pin here</button>' : '') + '</td><td class="n">' + t + '</td><td class="n">' + d + '</td></tr>');
     }
     row('r-pin', 'Your spot (the pin)', R.pin, R.pin.inside ? '' : 'The pin is outside the outline.', false);
-    row('r-in', 'Earliest inside the outline', R.bestIn, '', true);
-    var beyond = R.bestAll && R.bestAll !== R.bestIn ? (R.bestAll.inside ? 'This one is inside the outline.' : fmtDist(R.bestAll.beyond) + ' beyond the outline.') : 'Nothing beyond the outline is earlier than the best spot inside it.';
-    if (S.margin > 0) row('r-all', 'Earliest up to ' + fmtDist(S.margin) + ' beyond the outline', R.bestAll, beyond, true);
+    row('r-in', S.bmode ? 'Earliest in the town (inside its outline or up to ' + EDGE + ' m beyond it)' : 'Earliest inside the outline', R.bestIn, '', true);
+    var beyond = R.bestAll && R.bestAll !== R.bestIn ? (R.bestAll.inside ? 'This one is inside the town.' : fmtDist(R.bestAll.beyond) + (S.bmode ? ' from the nearest building wall.' : ' beyond the outline.')) : 'Nothing beyond the town is earlier than the best spot inside it.';
+    if (S.margin > 0) row('r-all', 'Earliest up to ' + fmtDist(S.margin) + (S.bmode ? ' from the buildings' : ' beyond the outline'), R.bestAll, beyond, true);
     rows.push('<tr class="r-std"><td><b>Standard sunrise at the pin</b><div class="small">The textbook figure most calendars print: sea-level horizon, no hills.</div></td><td class="n">' + (R.std ? fmtTime(R.std.ms, tz) : '--') + '</td><td class="n">' + (R.std && ref ? signed((R.std.ms - ref) / 1000) : '') + '</td></tr>');
     body.innerHTML = rows.join('');
     Array.prototype.forEach.call(body.querySelectorAll('[data-go]'), function (b) { b.addEventListener('click', function () { var p = b.getAttribute('data-go').split(','); setPin(+p[0], +p[1]); changed(); }); });
@@ -761,13 +918,14 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     if (R.bestAll && R.bestAll !== R.bestIn && R.bestAll.r) L.marker([R.bestAll.lat, R.bestAll.lon], { icon: icon('ic-all', 16), interactive: false }).addTo(resG);
     if (R.bestIn && R.bestIn.r) L.marker([R.bestIn.lat, R.bestIn.lon], { icon: icon('ic-in', 16), interactive: false }).addTo(resG);
     $('tzShown').textContent = 'Times in ' + tz.replace(/_/g, ' ') + (tz === 'UTC' ? ' (the time zone of this place could not be found; type it in the box)' : '') + '.';
-    status('Checked ' + R.n.toLocaleString('en') + ' spots, ' + Math.round(R.spacing) + ' m apart, in ' + R.secs.toFixed(1) + ' s. ' +
+    status('Checked ' + R.n.toLocaleString('en') + ' spots, ' + Math.round(R.spacing) + ' m apart, then closed in to 5 m around the best ones, in ' + R.secs.toFixed(1) + ' s. ' +
       (R.wx ? 'Air at sunrise from the forecast: ' + R.wx[0].toFixed(1) + '°C, ' + Math.round(R.wx[1]) + ' hPa at the pin.' : 'No forecast for this date, so standard air for the height is used.'));
   }
 
   /* ---- Link that saves the whole setup ---- */
   function writeHash() {
     var h = 'p=' + S.pin[0].toFixed(5) + ',' + S.pin[1].toFixed(5) + '&m=' + S.margin + '&n=' + S.near + '&d=' + S.date + (S.tz ? '&tz=' + encodeURIComponent(S.tz) : '');
+    if (S.bmode) h += '&b=1';
     if (S.edge) h += '&e=' + S.edge.map(function (p) { return p[0].toFixed(5) + ',' + p[1].toFixed(5); }).join(';');
     try { history.replaceState(null, '', '#' + h); } catch (e) {}
   }
@@ -780,6 +938,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     if (isFinite(+q.m) && q.m !== '') S.margin = Math.max(0, Math.min(3000, +q.m));
     if (isFinite(+q.n) && q.n !== '') S.near = Math.max(0, Math.min(1000, +q.n));
     if (ymd(q.d)) S.date = q.d;
+    S.bmode = q.b === '1';
     if (q.tz && validTz(q.tz)) S.tz = q.tz;
     if (q.e) { var e = q.e.split(';').map(function (s) { return s.split(',').map(Number); }).filter(function (x) { return x.length === 2 && isFinite(x[0]) && isFinite(x[1]); }); if (e.length >= 3) S.edge = e; }
     return true;
@@ -803,7 +962,7 @@ tr.r-std td:first-child { border-left: 4px solid var(--line); padding-left: 8px;
     $('f-margin').addEventListener('input', function () { var v = +this.value; if (this.value !== '' && v >= 0 && v <= 3000) { S.margin = v; drawMargin(); changed(); } });
     $('f-near').addEventListener('input', function () { var v = +this.value; if (this.value !== '' && v >= 0 && v <= 1000) { S.near = v; changed(); } });
     $('f-tz').addEventListener('input', function () { var v = this.value.trim(); if (!v || validTz(v)) { S.tz = v; changed(); } });
-    if (had && S.edge) { map.fitBounds(L.latLngBounds(S.edge).pad(0.3)); drawEdge(); $('edgeNote').textContent = 'Outline loaded from the link.'; changed(); }
+    if (had && S.edge && !S.bmode) { map.fitBounds(L.latLngBounds(S.edge).pad(0.3)); drawEdge(); $('edgeNote').textContent = 'Outline loaded from the link.'; changed(); }
     else { map.setView(S.pin, 15); $('placeName').textContent = had ? 'Pin from the link' : 'Ramat Shlomo, Jerusalem (the starting example)'; proposeEdge(); }
   }
   boot();
