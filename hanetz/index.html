@@ -907,9 +907,30 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
     for (var k = 0; k < 45; k++) { var m = (lo + hi) / 2; if (E.pointAltitude(m, o).app < h) lo = m; else hi = m; }
     return { ms: hi, az: E.pointAltitude(hi, o).az, horizon: h, lat: sp[0], lon: sp[1], g: sp[2], nb: sp[3], dist: day[2] * 10, area: set.area[day[0]], pt: set.station ? set.station[day[0]] : null };
   }
+
+  /* One forecast for the Ramat Shlomo netz times on every page (calculator, netz map, explore), so the three pages
+     use the same air: Open-Meteo at 31.8125, 35.2225, 810 m, read off at the sunrise minute and rounded to 0.1. */
+  var RSAIR = { t: null, T: null, P: null };
+  function rsAirLoad(done) {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.8125&longitude=35.2225&elevation=810&hourly=temperature_2m,surface_pressure&past_days=7&forecast_days=16&timeformat=unixtime&timezone=UTC', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { var h = j && j.hourly; if (!h || !h.time || !h.temperature_2m || !h.surface_pressure) throw new Error('shape'); RSAIR.t = h.time; RSAIR.T = h.temperature_2m; RSAIR.P = h.surface_pressure; if (done) done(); })
+      .catch(function () {});
+  }
+  function rsAirAt(ms) {
+    if (!RSAIR.t) return null;
+    var s = ms / 1000, t = RSAIR.t;
+    for (var k = 0; k < t.length - 1; k++) if (t[k] <= s && s <= t[k + 1]) {
+      var a = RSAIR.T[k], b = RSAIR.T[k + 1], p = RSAIR.P[k], q = RSAIR.P[k + 1];
+      if (a == null || b == null || p == null || q == null) return null;
+      var f = (s - t[k]) / (t[k + 1] - t[k]);
+      return [Math.round((a + f * (b - a)) * 10) / 10, Math.round((p + f * (q - p)) * 10) / 10];
+    }
+    return null;
+  }
   function spotWx(set, ds) {
     var r0 = spotRise(set, ds, 926, 12); if (!r0) return null;
-    var w = wxAt(r0.ms); if (!w) { r0.fc = false; return r0; }
+    var w = rsAirAt(r0.ms); if (!w) { r0.fc = false; return r0; }
     var r = spotRise(set, ds, w[1] * Math.exp(-(r0.g - 810) / 8434), w[0]); r.fc = true; return r;
   }
   function angleTxt(h) { return (h >= 0 ? '+' : '\u2212') + Math.abs(h).toFixed(2) + '\u00b0 ' + (h >= 0 ? 'above' : 'below') + ' level'; }
@@ -1000,6 +1021,7 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
   }
   document.getElementById('wxBtn').addEventListener('click', fetchForecast);
   setInterval(fetchForecast, 15 * 60000);
+  setInterval(function () { rsAirLoad(compute); }, 15 * 60000);
 
   (function () {
     var sel = document.getElementById('f-point');
@@ -1017,6 +1039,7 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
   })();
   syncPoint(); paintAll(); compute();
   fetchForecast();
+  rsAirLoad(compute);
 })();
 </script>
 

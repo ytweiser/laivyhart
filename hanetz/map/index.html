@@ -55,7 +55,7 @@ details summary{cursor:pointer;font-weight:500}
     <div class="tag" id="dlabel"></div>
     <div class="tag" style="margin-top:10px">Netz: the earliest spot within 1 km of the neighborhood</div>
     <div class="big km" id="time"></div>
-    <div class="sub">first sliver of the sun, Israel clock time, standard air, area <span class="badge kbadge" id="area"></span></div>
+    <div class="sub">first sliver of the sun, Israel clock time, <span id="air">standard air</span>, area <span class="badge kbadge" id="area"></span></div>
     <dl>
       <dt>Stand at</dt><dd><span class="mono" id="coords"></span> &middot; <a id="gmap" href="#" target="_blank" rel="noopener">open in Google Maps</a></dd>
       <dt>Ground height</dt><dd id="elev"></dd>
@@ -104,7 +104,7 @@ details summary{cursor:pointer;font-weight:500}
   <p>Netz: for each day, the earliest spot within 1,000 m of the outer wall of any of those buildings. About 36,000 spots were checked (every 30 m, then every 15 m), then every 5 m around each day&rsquo;s winner. Each day keeps its own exact spot; there is no grouping into fixed points.</p>
   <p>Second zman: for each day, the earliest spot in the neighborhood itself. The neighborhood&rsquo;s outline follows the outer walls of its buildings, closing the gaps of less than 60 m between buildings; everything inside it counts, and so does everything up to 35 m beyond it. Every spot there was checked every 15 m, then every 5 m around each day&rsquo;s winner.</p>
   <p>From each spot the skyline was traced east, from 56&deg; to 124&deg;, out to 80 km, including the curvature of the earth and normal refraction near the ground. The terrain is FABDEM, a version of the Copernicus 30 m model with buildings and trees removed, so neither buildings nor trees block the view. The eye is 1.7 m above the ground.</p>
-  <p>Times on this page are the first sliver of the sun, with standard air (12&deg;C, 926 hPa) and no margin. The calculator shows both with the morning&rsquo;s forecast.</p>
+  <p>Times on this page are the first sliver of the sun, with no margin. For a day the weather forecast reaches (about two weeks ahead), the two times at the top use that morning&rsquo;s forecast, the same one the calculator and the explorer use, so all three show the same time. Further ahead, and in the tables of dates, they use standard air (12&deg;C, 926 hPa), which can differ from the forecast time by a few seconds.</p>
   <p>Terrain data: FABDEM V1-2 (Hawker et al., University of Bristol), licensed CC BY-NC-SA 4.0, derived from the Copernicus DEM.</p>
 </section>
 </div>
@@ -307,11 +307,34 @@ function km(d){return d<1000?(Math.round(d/10)*10+' m'):((d/1000).toFixed(1)+' k
 function AN(a){return 'K'+(a+1);}function BN(a){return 'N'+(a+1);}
 
 /* For each day the exact spot and the height of its skyline where the sun comes up (thousandths of a degree). */
-function rise(set,n){var day=set.days[n],sp=set.spots[day[0]],h=day[1]/1000,d=new Date(START+n*DAY);
- var o={lat:sp[0],lon:sp[1],diskFraction:1,horizon:0,dipHeight:0,pressure:926,tempC:12,refractionScale:1,profile:null};
+function rise(set,n,P,T){var day=set.days[n],sp=set.spots[day[0]],h=day[1]/1000,d=new Date(START+n*DAY);
+ var o={lat:sp[0],lon:sp[1],diskFraction:1,horizon:0,dipHeight:0,pressure:P||926,tempC:T==null?12:T,refractionScale:1,profile:null};
  var noon=Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),12)-sp[1]/15*3600000,lo=noon-8*3600000,hi=noon;
  for(var k=0;k<45;k++){var m=(lo+hi)/2;if(E.pointAltitude(m,o).app<h)lo=m;else hi=m;}
  return {ms:hi,az:E.pointAltitude(hi,o).az,horizon:h,lat:sp[0],lon:sp[1],g:sp[2],nb:sp[3],dist:day[2]*10,a:set.area[day[0]],i:day[0],pt:set.station?set.station[day[0]]:null};}
+
+/* One forecast for the Ramat Shlomo netz times on every page (calculator, netz map, explore), so the three pages
+   use the same air: Open-Meteo at 31.8125, 35.2225, 810 m, read off at the sunrise minute and rounded to 0.1. */
+var RSAIR = { t: null, T: null, P: null };
+function rsAirLoad(done) {
+  fetch('https://api.open-meteo.com/v1/forecast?latitude=31.8125&longitude=35.2225&elevation=810&hourly=temperature_2m,surface_pressure&past_days=7&forecast_days=16&timeformat=unixtime&timezone=UTC', { cache: 'no-store' })
+    .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+    .then(function (j) { var h = j && j.hourly; if (!h || !h.time || !h.temperature_2m || !h.surface_pressure) throw new Error('shape'); RSAIR.t = h.time; RSAIR.T = h.temperature_2m; RSAIR.P = h.surface_pressure; if (done) done(); })
+    .catch(function () {});
+}
+function rsAirAt(ms) {
+  if (!RSAIR.t) return null;
+  var s = ms / 1000, t = RSAIR.t;
+  for (var k = 0; k < t.length - 1; k++) if (t[k] <= s && s <= t[k + 1]) {
+    var a = RSAIR.T[k], b = RSAIR.T[k + 1], p = RSAIR.P[k], q = RSAIR.P[k + 1];
+    if (a == null || b == null || p == null || q == null) return null;
+    var f = (s - t[k]) / (t[k + 1] - t[k]);
+    return [Math.round((a + f * (b - a)) * 10) / 10, Math.round((p + f * (q - p)) * 10) / 10];
+  }
+  return null;
+}
+/* The day's two times with the same forecast the calculator uses, when the forecast reaches that day; standard air otherwise. */
+function riseWx(set,n,r0){var w=rsAirAt(r0.ms);if(!w)return r0;var r=rise(set,n,w[1]*Math.exp(-(r0.g-810)/8434),w[0]);r.fc=w;return r;}
 var RA=[],RB=[];for(var n0=0;n0<365;n0++){RA.push(rise(NETZ.main,n0));RB.push(rise(NETZ.second,n0));}
 
 /* Map geometry: meters east and south of 35.2100, 31.8200. */
@@ -374,9 +397,10 @@ var cur=0,dateEl=document.getElementById('date');
 function line(x,y,az,L,len){var rad=Math.PI/180;L.setAttribute('x1',x);L.setAttribute('y1',y);L.setAttribute('x2',x+len*Math.sin(az*rad));L.setAttribute('y2',y-len*Math.cos(az*rad));}
 function show(n){var out=document.getElementById('out'),oor=document.getElementById('oor');
  if(!(n>=0&&n<365)){out.hidden=true;oor.hidden=false;return;}out.hidden=false;oor.hidden=true;cur=n;dateEl.value=iso(n);
- var a=RA[n],b=RB[n],at=a.lat.toFixed(5)+', '+a.lon.toFixed(5),bt=b.lat.toFixed(5)+', '+b.lon.toFixed(5),e=(b.ms-a.ms)/1000;
+ var a=riseWx(NETZ.main,n,RA[n]),b=riseWx(NETZ.second,n,RB[n]),at=a.lat.toFixed(5)+', '+a.lon.toFixed(5),bt=b.lat.toFixed(5)+', '+b.lon.toFixed(5),e=(b.ms-a.ms)/1000;
  document.getElementById('dlabel').textContent=fD.format(START+n*DAY);
  document.getElementById('time').textContent=tm(a.ms);
+ document.getElementById('air').textContent=a.fc?('with the forecast for that morning ('+a.fc[0].toFixed(1)+'°C), the same air the calculator uses'):'standard air (no forecast reaches this day yet)';
  document.getElementById('area').textContent=AN(a.a);
  document.getElementById('coords').textContent=at;
  document.getElementById('gmap').href='https://www.google.com/maps?q='+at.replace(' ','');
@@ -400,6 +424,7 @@ document.getElementById('today').addEventListener('click',function(){show(todayN
 var startN=todayN();
 try{var qn=nOf(new URLSearchParams(location.search).get('date'));if(qn!=null&&qn>=0&&qn<365)startN=qn;}catch(e){}
 show(startN);
+rsAirLoad(function(){show(cur);});setInterval(function(){rsAirLoad(function(){show(cur);});},15*60000);
 })();
 </script>
 </body></html>
