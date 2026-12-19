@@ -28,6 +28,14 @@
       "destination": "/hanetz/explore/index.html"
     },
     {
+      "source": "/hanetz/guide",
+      "destination": "/hanetz/guide/index.html"
+    },
+    {
+      "source": "/hanetz/guide/",
+      "destination": "/hanetz/guide/index.html"
+    },
+    {
       "source": "/hanetz/shkia",
       "destination": "/hanetz/shkia/index.html"
     },

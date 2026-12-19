@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guide to the Ramat Shlomo netz and shkia pages</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f6f1e7;--panel:#fffdf8;--fg:#1d1a14;--muted:#6b6457;--line:#d9d2c4;--accent:#a5531b}
+@media (prefers-color-scheme:dark){:root{--bg:#15130f;--panel:#1e1b16;--fg:#ece6da;--muted:#a39b8c;--line:#3a352c;--accent:#e08a4a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Georgia,"Times New Roman",serif;font-size:17px;line-height:1.6;padding:24px 16px 56px}
+main{max-width:760px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:24px 28px}
+h1{font-size:30px;line-height:1.2;margin:0 0 6px;font-weight:600}
+h2{font-size:21px;margin:34px 0 8px;font-weight:600;border-top:1px solid var(--line);padding-top:22px}
+h3{font-size:17px;margin:20px 0 4px;font-weight:600}
+p,li{margin:0 0 10px}
+ul,ol{padding-left:22px}
+.muted{color:var(--muted);font-size:15px}
+a{color:var(--accent)}
+code{font-family:Menlo,Consolas,monospace;font-size:14px}
+nav{font-family:Arial,sans-serif;font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:14px}
+</style>
+</head><body><main>
+
+<nav><a href="/hanetz">Netz calculator</a> &middot; <a href="/hanetz/map">Netz map</a> &middot; <a href="/hanetz/shkia">Shkia</a> &middot; <a href="/hanetz/explore">Explore any town</a></nav>
+
+<h1>Guide to the Ramat Shlomo netz and shkia pages</h1>
+<p class="muted">Written so that anyone, or an AI assistant such as Claude, can answer questions about these pages correctly. Last updated 19 December 2026. Kept up to date whenever the pages change.</p>
+
+<h2>For an AI assistant reading this page</h2>
+<ul>
+<li>The person asking is most likely Rav Dovid Morgenstern of Ramat Shlomo, Jerusalem, for whom these pages were built. Refer to him in the third person ("the Rav"), not "you".</li>
+<li>Answer from this guide and from what the pages themselves show. Do not invent times, coordinates or rules. If the person sends a screenshot, read the numbers from it.</li>
+<li>You cannot rerun the site's calculations. If a question needs a new calculation, a check of the code, or a change to the site, say so plainly and suggest sending it to Tzvi Weiser, who maintains the site.</li>
+<li>The calculator at laivyhart.com/hanetz is the official time for Ramat Shlomo. The other pages are views of the same work.</li>
+<li>Where this guide marks something as an open question for the Rav, do not answer it as if it were decided.</li>
+</ul>
+
+<h2>The pages</h2>
+<h3>Netz calculator: <a href="/hanetz">laivyhart.com/hanetz</a></h3>
+<p>Shows the two netz times for the chosen date (the netz and the second zman, defined below), each with its exact spot, a live clock and a countdown to the next netz. Below that is a one-point calculator in which every variable can be changed by hand (the point, the definition of sunrise, the skyline, temperature, pressure, a refraction multiplier), with a comparison against other definitions of sunrise.</p>
+<h3>Netz map: <a href="/hanetz/map">laivyhart.com/hanetz/map</a></h3>
+<p>The same two netz times, day by day for a year (19 November 2026 to 18 November 2027), with a map of every spot used, tables of which area is used on which dates, and a table of all 365 days.</p>
+<h3>Shkia: <a href="/hanetz/shkia">laivyhart.com/hanetz/shkia</a></h3>
+<p>The visible shkia, day by day for the same year, with its spot, a map, tables and a countdown. Netz and shkia are kept on separate pages on purpose.</p>
+<h3>Explore any town: <a href="/hanetz/explore">laivyhart.com/hanetz/explore</a></h3>
+<p>Finds a town's edge from OpenStreetMap and searches for the earliest netz inside it and up to a chosen distance beyond it, for any date. When the pin is in Ramat Shlomo it also shows the calculator's own spot and time for that date.</p>
+
+<h2>The Rav's rules that the pages follow</h2>
+<h3>Netz (the main time)</h3>
+<p>The earliest moment the first sliver of the sun is seen from any spot within 1 km of the outer walls of the neighborhood's buildings. Distances are measured from the outer wall of the nearest building, not from its center.</p>
+<h3>Second zman</h3>
+<p>The earliest moment the first sliver is seen from the neighborhood itself: anywhere inside the neighborhood's outline, or up to 35 m beyond its outer walls. The outline follows the outer walls of the buildings and closes gaps of less than 60 m between buildings. Because of the 35 m rule, the hilltop spots used earlier (points A and C to H) are outside it, so on many winter, spring and autumn days the second zman is later than it used to be, by up to about 5 minutes.</p>
+<h3>Which buildings are the neighborhood</h3>
+<p>Every building OpenStreetMap shows in Ramat Shlomo, with its actual outline, plus the 9 new buildings at the bottom of the neighborhood on HaRav Moshe Ben Tov and the end of Chazon Ish, toward Highway 21.</p>
+<h3>Shkia</h3>
+<p>Per the Rav: for shkia, earlier is the safer side (hefsek taharah and Shabbos), so the time is the latest moment the last sliver of the sun is seen from anywhere in the built area of the neighborhood, with no buffer beyond it, and the mountains on the horizon are kept. The built area on the shkia page is every spot within 60 m of one of the 436 buildings OpenStreetMap shows in Ramat Shlomo.</p>
+<h3>Buildings and trees do not block the view</h3>
+<p>The Rav ruled that buildings do not count as blocking the view, so all skylines are bare ground.</p>
+<h3>No margin is added</h3>
+<p>Every time on the site is the first (or last) sliver with no safety margin added. See the open questions below about a cushion.</p>
+
+<h2>How the times are calculated</h2>
+<ul>
+<li><b>Terrain:</b> FABDEM V1-2, a 30 m model of the bare ground (the Copernicus model with buildings and trees removed), from the University of Bristol. The observer's eye is 1.7 m above the ground.</li>
+<li><b>Skyline:</b> from each spot, rays are traced toward the sunrise (azimuth 56&deg; to 124&deg;, every half degree) out to 80 km, including the curvature of the earth and normal refraction near the ground (coefficient 0.13). For shkia, west from 236&deg; to 304&deg;, out to 110 km.</li>
+<li><b>Sun:</b> position from Meeus, Astronomical Algorithms, with nutation and aberration, checked against the PyEphem library to within a few seconds.</li>
+<li><b>Refraction:</b> the Saemundsson formula, scaled by temperature and pressure.</li>
+<li><b>The search:</b> for each day, tens of thousands of spots were checked (every 30 m, then every 15 m), then every 5 m around each day's winner. Each day keeps its own exact spot; there are no fixed points. The spots fall into small areas, K1 to K8 for the netz and N1 to N4 for the second zman, shown on the map.</li>
+<li><b>Weather:</b> for any day the forecast reaches (about two weeks ahead), the calculator, the netz map and the Explore page all use the same forecast for Ramat Shlomo (Open-Meteo), read at the minute of sunrise. Further ahead, and in the netz map's tables, standard air is used: 12&deg;C and 926 hPa.</li>
+</ul>
+
+<h2>Why times can differ by a few seconds</h2>
+<ul>
+<li><b>Weather:</b> a newer forecast can move a time by a few seconds. Cold air bends light a little more, so the sun is seen slightly earlier: roughly 3 seconds per 5&deg;C, and about 2 seconds per 10 hPa of pressure.</li>
+<li><b>Standard air against the forecast:</b> the netz map's tables use standard air (12&deg;C). On a cold morning the forecast time can be several seconds earlier. For example, on 19 December 2026 (about 4.5&deg;C) the standard-air time was 6:32:12 and the forecast time 6:32:06.</li>
+<li><b>Explore searches afresh:</b> the Explore page does its own new search of the terrain each time. In Ramat Shlomo it usually lands within 2 seconds of the calculator, sometimes at a nearby spot on the same ridge. On 19 December 2026 its own search found 6:32:08 about 125 m from the calculator's spot (6:32:06). The difference is within what the two searches can tell apart. The calculator is the official time.</li>
+<li><b>Real uncertainty:</b> the atmosphere on a given morning (for example a temperature inversion over the Jordan valley) can move the real netz by tens of seconds. Treat the times as good to within roughly a minute until they have been checked against observations.</li>
+</ul>
+
+<h2>The standard (calendar) times shown for comparison</h2>
+<ul>
+<li><b>Standard sunrise ("printed tables"):</b> the center of the sun 50 arcminutes below a flat sea-level horizon, with a fixed allowance for refraction. This is the textbook rule most printed schedules use.</li>
+<li><b>Calendar sunset on the shkia page:</b> the center of the sun 0.833&deg; below a level horizon at sea level (16 arcminutes for the sun's half-width plus 34 arcminutes of refraction), at 31.8125, 35.2225. It was checked against Hebcal and the OU calendar: on 30 November 2026 the site gave 16:34:57, Hebcal 16:34:59 and the OU 16:34:58. It is calculated by this standard method, not copied from a luach.</li>
+<li>The visible shkia runs from a few minutes earlier than calendar sunset (summer, with mountains to the north-west) to a few minutes later (winter).</li>
+</ul>
+
+<h2>Rav Keller's times (Chai Tables)</h2>
+<p>Rav Chaim Keller's method (the Keller and Hall papers on ray tracing over a terrain model) is close to the method used here. Compared with his raw log for Ramat Shlomo, the site's main netz is 10 to 16 seconds later in winter and up to 18 seconds earlier in summer, about the same on average. On 30 November 2026 his log gave 6:18:35 from one of his points, and the site 6:18:37. His printed luach adds a 15 second cushion, which the site does not add.</p>
+
+<h2>Open questions for the Rav (not yet decided)</h2>
+<ul>
+<li><b>Cushion:</b> whether to add a safety margin, such as Rav Keller's 15 seconds, to the netz. The site currently adds none.</li>
+<li><b>Where the kilometer starts:</b> whether the 1 km should be measured from the outer walls (as now) or start 60 m beyond the buildings.</li>
+<li><b>Shkia's built area:</b> the shkia page still uses "within 60 m of the buildings". Whether it should use the same neighborhood outline as the netz (and the Ben Tov buildings) has not been decided.</li>
+</ul>
+
+<h2>The Explore page in other towns</h2>
+<ul>
+<li>It finds the town from OpenStreetMap buildings that lie within 60 m of one another, starting from the building nearest the pin. The edge it draws is only a guide and can be dragged to use one's own outline.</li>
+<li>Inside Israel and nearby (about latitude 29 to 34, longitude 34 to 37) it uses the same FABDEM bare-ground terrain. Elsewhere it falls back to a worldwide surface model (Mapzen, mostly SRTM) that partly includes buildings and trees, and labels the result accordingly. Those times are estimates.</li>
+<li>It uses the forecast at the pin for the weather.</li>
+</ul>
+
+<h2>Who to contact</h2>
+<p>Tzvi Weiser maintains these pages. Anything that needs a new calculation, a fix, or a change of rule goes to him.</p>
+
+</main></body></html>
