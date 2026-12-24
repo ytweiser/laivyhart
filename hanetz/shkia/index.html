@@ -50,7 +50,7 @@ details summary{cursor:pointer;font-weight:500}
 <section class="panel">
   <div class="nowbox"><div class="tag">Until shkia</div><div class="mid" id="left">--:--:--</div><div class="sub" id="leftAt"></div></div>
   <h2>Pick a day</h2>
-  <div class="row"><button id="prev" type="button" aria-label="Previous day">&larr;</button><input type="date" id="date" min="2026-11-19" max="2027-11-18"><button id="next" type="button" aria-label="Next day">&rarr;</button><button id="today" type="button">Today</button></div>
+  <div class="row"><button id="prev" type="button" aria-label="Previous day">&larr;</button><input type="date" id="date" min="2026-11-19" max="2027-11-18"><button id="next" type="button" aria-label="Next day">&rarr;</button><button type="button" data-q="today">Today</button><button type="button" data-q="tomorrow">Tomorrow</button><button type="button" data-q="shabbos" title="The coming Shabbos (today, if today is Shabbos)">Shabbos</button></div>
   <div id="out">
     <div class="tag" id="dlabel"></div>
     <div class="big" id="time"></div>
@@ -375,7 +375,8 @@ dateEl.addEventListener('input',function(){var n=nOf(dateEl.value);if(n!=null)sh
 document.getElementById('prev').addEventListener('click',function(){show(Math.max(0,cur-1));});
 document.getElementById('next').addEventListener('click',function(){show(Math.min(364,cur+1));});
 function todayN(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');return Math.round((Date.UTC(+p[0],+p[1]-1,+p[2])-START)/DAY);}
-document.getElementById('today').addEventListener('click',function(){var n=todayN();show(n>=0&&n<365?n:0);});
+function quickDates(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');var t=Date.UTC(+p[0],+p[1]-1,+p[2]),dow=new Date(t).getUTCDay(),f=function(ms){return new Date(ms).toISOString().slice(0,10);};return {today:f(t),tomorrow:f(t+864e5),shabbos:f(t+((6-dow+7)%7)*864e5)};}
+document.querySelectorAll('[data-q]').forEach(function(b){b.addEventListener('click',function(){var q=quickDates()[b.dataset.q].split('-'),n=Math.round((Date.UTC(+q[0],+q[1]-1,+q[2])-START)/DAY);if(n>=0&&n<365)show(n);});});
 
 /* Countdown to the next shkia, with the forecast when it has arrived. */
 function two(v){return (v<10?'0':'')+v;}

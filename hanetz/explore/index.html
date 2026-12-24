@@ -4,7 +4,8 @@
 <title>Hanetz explorer</title>
 <meta name="description" content="Find the earliest visible sunrise for a town: inside its edge, or up to a set distance beyond it.">
 <meta name="robots" content="noindex">
-<style>html{box-sizing:border-box}body{margin:0;padding:0}[hidden]{display:none!important}</style>
+<style>html{box-sizing:border-box}body{margin:0;padding:0}[hidden]{display:none!important}.quick{display:flex;gap:6px;margin-top:4px}.quick button{font:12px var(--body,inherit);padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--fg);cursor:pointer}.quick button:hover{border-color:var(--accent)}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -165,7 +166,7 @@ tr.r-calc td:first-child { border-left: 4px solid #6b4f8a; padding-left: 8px; }
     <section class="panel">
       <h2>Settings</h2>
       <div class="fields">
-        <div class="field"><label for="f-date">Date</label><input id="f-date" type="date"></div>
+        <div class="field"><label for="f-date">Date</label><input id="f-date" type="date"><span class="quick"><button type="button" data-q="today">Today</button><button type="button" data-q="tomorrow">Tomorrow</button><button type="button" data-q="shabbos" title="The coming Shabbos (today, if today is Shabbos)">Shabbos</button></span></div>
         <div class="field"><label for="f-margin">How far beyond the edge to look (m)</label><input id="f-margin" type="number" min="0" max="3000" step="100" inputmode="decimal"></div>
         <div class="field"><label for="f-near">Ignore anything closer than (m)</label><input id="f-near" type="number" min="0" max="1000" step="25" inputmode="decimal"></div>
         <div class="field"><label for="f-tz">Time zone (leave empty to use the place's own)</label><input id="f-tz" type="text" spellcheck="false" placeholder="found automatically"></div>
@@ -1031,5 +1032,7 @@ tr.r-calc td:first-child { border-left: 4px solid #6b4f8a; padding-left: 8px; }
   }
   boot();
 })();
+function quickDates(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');var t=Date.UTC(+p[0],+p[1]-1,+p[2]),dow=new Date(t).getUTCDay(),f=function(ms){return new Date(ms).toISOString().slice(0,10);};return {today:f(t),tomorrow:f(t+864e5),shabbos:f(t+((6-dow+7)%7)*864e5)};}
+(function(){var el=document.getElementById('f-date');document.querySelectorAll('.quick [data-q]').forEach(function(b){b.addEventListener('click',function(){el.value=quickDates()[b.dataset.q];el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});});})();
 </script>
 </body></html>

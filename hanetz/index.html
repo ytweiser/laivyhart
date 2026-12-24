@@ -4,7 +4,8 @@
 <title>Hanetz Jerusalem</title>
 <meta name="description" content="Visible sunrise (hanetz) calculator with every input editable: coordinates, disk definition, skyline, temperature, pressure and refraction.">
 <meta name="robots" content="noindex">
-<style>html{box-sizing:border-box}body{margin:0;padding:0}[hidden]{display:none!important}</style>
+<style>html{box-sizing:border-box}body{margin:0;padding:0}[hidden]{display:none!important}.quick{grid-column:1/-1;display:flex;gap:6px;margin-top:4px}.quick button{font:12px var(--body,inherit);padding:5px 9px;border:1px solid var(--line);border-radius:4px;background:transparent;color:var(--fg);cursor:pointer}.quick button:hover{border-color:var(--accent)}
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
 /* Layout: a single column of instrument panels; the result sits first, the dials below, always visible together on desktop via a two-column grid. */
@@ -155,7 +156,7 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
     <section class="panel">
       <h2>Place and time</h2>
       <div class="fields">
-        <div class="field" data-key="date"><label for="f-date">Date</label><input id="f-date" type="date"><button class="reset" type="button">reset</button></div>
+        <div class="field" data-key="date"><label for="f-date">Date</label><input id="f-date" type="date"><button class="reset" type="button">reset</button><span class="quick"><button type="button" data-q="today">Today</button><button type="button" data-q="tomorrow">Tomorrow</button><button type="button" data-q="shabbos" title="The coming Shabbos (today, if today is Shabbos)">Shabbos</button></span></div>
         <div class="field" data-key="tz"><label for="f-tz">Time zone for display</label><input id="f-tz" type="text" spellcheck="false"><button class="reset" type="button">reset</button></div>
         <div class="field" data-key="point"><label for="f-point">Observation point</label>
           <select id="f-point"><option value="auto">Neighborhood point for this date (automatic)</option></select><button class="reset" type="button">reset</button></div>
@@ -1041,6 +1042,8 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
   fetchForecast();
   rsAirLoad(compute);
 })();
+function quickDates(){var p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jerusalem',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()).split('-');var t=Date.UTC(+p[0],+p[1]-1,+p[2]),dow=new Date(t).getUTCDay(),f=function(ms){return new Date(ms).toISOString().slice(0,10);};return {today:f(t),tomorrow:f(t+864e5),shabbos:f(t+((6-dow+7)%7)*864e5)};}
+(function(){var el=document.getElementById('f-date');document.querySelectorAll('.quick [data-q]').forEach(function(b){b.addEventListener('click',function(){el.value=quickDates()[b.dataset.q];el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));});});})();
 </script>
 
 </body></html>
