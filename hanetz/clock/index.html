@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a36">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<meta name="robots" content="noindex">
+<title>Netz clock</title>
+<script src="/hanetz/i18n.js" defer></script>
+<style>
+:root{--bg:#0b1a36;--panel:#11244a;--fg:#ffffff;--muted:#8fa3c8;--line:#24396a;--accent:#ffd23f;--next:#183266;--good:#4ee38a;--btnfg:#0b1a36;
+  --body:"Heebo","Segoe UI",Arial,sans-serif;--num:"Heebo","Segoe UI",Arial,sans-serif}
+html.t-black{--bg:#000000;--panel:#111111;--fg:#ffffff;--muted:#8a8a8a;--line:#2a2a2a;--accent:#ffd23f;--next:#1c1c1c;--good:#4ee38a;--btnfg:#000}
+html.t-white{--bg:#ffffff;--panel:#f4f6fa;--fg:#000000;--muted:#6b7280;--line:#dde2ea;--accent:#d1002f;--next:#e8efff;--good:#007a33;--btnfg:#fff}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);-webkit-text-size-adjust:100%;
+  padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));
+  display:flex;flex-direction:column}
+#hz-langbar{max-width:none!important;margin:0 0 6px!important}
+#hz-langbtn{font-size:13px!important;padding:6px 12px!important}
+button{font-family:var(--body)}
+/* ---- top bar ---- */
+.top{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:clamp(14px,2.2vw,20px)}
+.top .now{font-family:var(--num);color:var(--fg);font-size:1.35em;font-weight:700;font-variant-numeric:tabular-nums}
+.top .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:2.4em;height:2.4em;display:grid;place-items:center;cursor:pointer;font-size:1em;flex:none}
+.ib:hover{color:var(--fg);border-color:var(--muted)}
+.ib svg{width:1.25em;height:1.25em}
+/* ---- the board ---- */
+#board{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;padding:6px 0}
+.row{display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:clamp(10px,2.4vw,34px);
+  padding:0 clamp(8px,1.6vw,18px);border-radius:12px;flex:1;max-height:17vh;min-height:44px;
+  font-size:min(10vw,calc(80vh / var(--n,7)))}
+.row + .row{border-top:2px solid var(--line)}
+.row.next{background:var(--next);border-top-color:transparent}
+.row.next + .row{border-top-color:transparent}
+.row.past{color:var(--muted)}
+.row .nm{font-weight:700;font-size:.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .tm{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:.98em;font-weight:500;letter-spacing:-.01em;line-height:1}
+.row .cd{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:.98em;color:var(--accent);min-width:2.9em;text-align:end;font-weight:800;line-height:1}
+.row.netz .nm,.row.netz .tm{color:var(--good)}
+.row.netz.past .nm,.row.netz.past .tm{color:var(--muted)}
+.nocd .row .cd{display:none}
+.nocd .row{grid-template-columns:1fr auto}
+.msg{color:var(--muted);text-align:center;font-size:clamp(16px,3vw,26px);padding:20px}
+.foot{color:var(--muted);font-size:clamp(12px,1.7vw,16px);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot .warn{color:var(--accent)}
+/* ---- settings ---- */
+#settings{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:max(14px,env(safe-area-inset-top)) 16px 40px;z-index:10}
+#settings[hidden]{display:none}
+.sw{max-width:720px;margin:0 auto}
+.sw h1{font-size:26px;font-weight:800;margin:6px 0 4px;display:flex;align-items:center;gap:12px}
+.sw h1 span{flex:1}
+.sw h2{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin:26px 0 10px;font-weight:700}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 2px;cursor:pointer;font-size:17px;font-weight:500}
+.opt + .opt{border-top:1px solid var(--line)}
+.opt input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.opt small{display:block;color:var(--muted);font-size:14px;font-weight:400;margin-top:3px}
+.inl{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+input[type=text],input[type=number],input[type=time]{font:16px var(--num);background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+input[type=number].sm{width:6.5em}
+input[type=text].tm{width:9em}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{font-size:15px;padding:9px 14px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--btnfg);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.items{width:100%;border-collapse:collapse}
+.items td{padding:6px 4px;vertical-align:middle}
+.items tr + tr td{border-top:1px solid var(--line)}
+.items td.c{width:34px;text-align:center}
+.items td.c input{width:20px;height:20px;accent-color:var(--accent)}
+.items td.m{width:8.5em}
+.items td.u{width:8.5em;color:var(--muted);font-size:13px}
+.items td.mv{width:62px;white-space:nowrap}
+.items td.mv button{background:none;border:1px solid var(--line);color:var(--muted);border-radius:6px;width:26px;height:26px;cursor:pointer}
+.items thead td{color:var(--muted);font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.note{color:var(--muted);font-size:14px;line-height:1.5;margin:8px 0 0}
+.status{font-size:14px;color:var(--muted);margin-top:8px}
+.row-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+@media (max-width:520px){ .items td.u{display:none} .items td.m{width:6em} .grid2{grid-template-columns:1fr} }
+/* tablet in landscape: a bit less height per row so 7 fit comfortably */
+@media (orientation:landscape){ .row{font-size:min(8vw,calc(78vh / var(--n,7)))} }
+@media (max-width:600px){ .top .grow{white-space:normal;font-size:.85em;line-height:1.25} }
+</style>
+</head><body>
+
+<div class="top">
+  <span class="now" id="now">--:--:--</span>
+  <span class="grow" id="date"></span>
+  <button class="ib" id="fsBtn" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+  <button class="ib" id="setBtn" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div>
+
+<main id="board" aria-live="off"></main>
+
+<div class="foot"><span id="src"></span><span id="upd"></span></div>
+
+<section id="settings" hidden>
+  <div class="sw">
+    <h1><span>Netz clock settings</span><button class="btn pri" id="doneBtn" type="button">Done</button></h1>
+    <p class="note">Settings are kept on this device. To set up another device the same way, use "Copy a link with these settings" at the bottom.</p>
+
+    <h2>Netz from</h2>
+    <div class="card" id="srcList">
+      <label class="opt"><input type="radio" name="src" value="rs-main"><span>Ramat Shlomo: netz<small>The earliest spot within 1 km of the neighborhood, as on the calculator. Exact for every day, with the morning's forecast.</small></span></label>
+      <label class="opt"><input type="radio" name="src" value="rs-second"><span>Ramat Shlomo: second zman<small>The earliest spot in the neighborhood itself, as on the calculator.</small></span></label>
+      <label class="opt"><input type="radio" name="src" value="spot"><span>Visible netz at the shul<small>The skyline traced from the shul's own location (below).</small></span></label>
+      <label class="opt"><input type="radio" name="src" value="town"><span>Earliest in the town around the shul<small>The earliest spot inside the town's outline or up to 35 m beyond it, found from OpenStreetMap buildings around the shul's location.</small></span></label>
+      <label class="opt"><input type="radio" name="src" value="beyond"><span>Earliest up to a distance beyond the town<small class="inl">Up to <input type="number" class="sm" id="f-margin" min="0" max="3000" step="50"> m beyond the outer walls of the town's buildings.</small></span></label>
+      <label class="opt"><input type="radio" name="src" value="manual"><span>A time I type in<small class="inl"><input type="text" class="tm" id="f-manual" placeholder="06:35:10" inputmode="numeric"> used every day until changed.</small></span></label>
+    </div>
+
+    <h2>The shul's location</h2>
+    <div class="card">
+      <div class="grid2">
+        <label>Latitude<input type="text" id="f-lat" inputmode="decimal" placeholder="31.81110"></label>
+        <label>Longitude<input type="text" id="f-lon" inputmode="decimal" placeholder="35.21750"></label>
+      </div>
+      <div class="row-btns"><button class="btn" id="gpsBtn" type="button">Use this device's location</button></div>
+      <div class="status" id="gpsStatus"></div>
+      <p class="note">Needed only for the three choices that use the shul's location. Stand in the shul when pressing the button, or type the coordinates (from Google Maps: press and hold on the spot).</p>
+    </div>
+
+    <h2>What to show</h2>
+    <div class="card">
+      <table class="items" id="items"><thead><tr><td class="c">Show</td><td>Name</td><td class="m">Minutes before netz</td><td class="u"></td><td class="mv"></td></tr></thead><tbody></tbody></table>
+      <p class="note">Each line is shown that many minutes before netz. Decimals are fine: 2.5 means 2 minutes 30 seconds. Untick a line to leave it out. Names can be changed.</p>
+      <label class="opt"><input type="checkbox" id="f-cd"><span>Show a countdown to the next one<small>Next to the coming time, counting down to zero.</small></span></label>
+      <label class="opt"><input type="checkbox" id="f-past"><span>Keep times that have passed on the screen<small>Shown faded. Untick to show only what is still coming.</small></span></label>
+    </div>
+
+    <h2>Screen</h2>
+    <div class="card">
+      <label class="opt"><input type="radio" name="theme" value="navy"><span>White on navy</span></label>
+      <label class="opt"><input type="radio" name="theme" value="black"><span>White on black</span></label>
+      <label class="opt"><input type="radio" name="theme" value="white"><span>Black on white</span></label>
+    </div>
+
+    <h2>Other devices</h2>
+    <div class="card">
+      <div class="row-btns" style="margin-top:0"><button class="btn" id="linkBtn" type="button">Copy a link with these settings</button><button class="btn" id="resetBtn" type="button">Reset everything</button></div>
+      <div class="status" id="linkStatus"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+/* Hanetz engine: solar position, atmospheric refraction, and sunrise search.
+   Pure functions, no DOM. Works in a browser (window.HanetzEngine) and in Node (module.exports). */
+(function (root) {
+  'use strict';
+
+  var RAD = Math.PI / 180;
+  function sind(x) { return Math.sin(x * RAD); }
+  function cosd(x) { return Math.cos(x * RAD); }
+  function tand(x) { return Math.tan(x * RAD); }
+  function norm360(x) { x = x % 360; return x < 0 ? x + 360 : x; }
+
+  // TT minus UT1 in seconds, estimated for 2026.
+  var DELTA_T = 69.2;
+
+  function julianDay(ms) { return ms / 86400000 + 2440587.5; }
+
+  /* Apparent geocentric position of the Sun (Meeus, Astronomical Algorithms, ch. 25,
+     with nutation and aberration folded in). */
+  function sunPosition(ms) {
+    var jd = julianDay(ms);
+    var jde = jd + DELTA_T / 86400;
+    var T = (jde - 2451545) / 36525;
+    var L0 = norm360(280.46646 + 36000.76983 * T + 0.0003032 * T * T);
+    var M = norm360(357.52911 + 35999.05029 * T - 0.0001537 * T * T);
+    var e = 0.016708634 - 0.000042037 * T - 0.0000001267 * T * T;
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * sind(M) +
+            (0.019993 - 0.000101 * T) * sind(2 * M) +
+            0.000289 * sind(3 * M);
+    var trueLong = L0 + C;
+    var nu = M + C;
+    var R = 1.000001018 * (1 - e * e) / (1 + e * cosd(nu));
+    var omega = 125.04 - 1934.136 * T;
+    var lambda = trueLong - 0.00569 - 0.00478 * sind(omega);
+    var eps0 = 23 + (26 + (21.448 - T * (46.815 + T * (0.00059 - T * 0.001813))) / 60) / 60;
+    var eps = eps0 + 0.00256 * cosd(omega);
+    var ra = norm360(Math.atan2(cosd(eps) * sind(lambda), cosd(lambda)) / RAD);
+    var dec = Math.asin(sind(eps) * sind(lambda)) / RAD;
+    var dpsi = -0.004778 * sind(omega) - 0.000366 * sind(2 * L0);
+
+    var Tu = (jd - 2451545) / 36525;
+    var gmst = norm360(280.46061837 + 360.98564736629 * (jd - 2451545) +
+                       0.000387933 * Tu * Tu - Tu * Tu * Tu / 38710000);
+    var gast = norm360(gmst + dpsi * cosd(eps));
+
+    return { ra: ra, dec: dec, R: R, gast: gast, sd: 0.266564 / R, parallax: 0.0024428 / R };
+  }
+
+  /* Topocentric altitude (degrees, no refraction) and azimuth (degrees from north, clockwise)
+     of the Sun's center. lon is east-positive. */
+  function altAz(ms, lat, lon) {
+    var s = sunPosition(ms);
+    var H = s.gast + lon - s.ra;
+    var sinh = sind(lat) * sind(s.dec) + cosd(lat) * cosd(s.dec) * cosd(H);
+    var h = Math.asin(sinh) / RAD;
+    var az = norm360(Math.atan2(sind(H), cosd(H) * sind(lat) - tand(s.dec) * cosd(lat)) / RAD + 180);
+    h -= s.parallax * cosd(h);
+    return { alt: h, az: az, sd: s.sd, dec: s.dec, R: s.R };
+  }
+
+  /* Refraction in arcminutes for a TRUE altitude in degrees (Saemundsson),
+     scaled for station pressure (hPa) and temperature (deg C). */
+  function refractionArcmin(hTrue, pressure, tempC) {
+    var h = Math.max(hTrue, -1.7);
+    var r = 1.02 / tand(h + 10.3 / (h + 5.11));
+    return r * (pressure / 1010) * (283 / (273.15 + tempC));
+  }
+
+  /* Horizon dip in degrees for an observer h meters above the horizon plane. */
+  function dipDegrees(heightM) {
+    return heightM > 0 ? 1.76 * Math.sqrt(heightM) / 60 : 0;
+  }
+
+  /* Opts:
+     lat, lon         degrees (east positive)
+     diskFraction     -1 lower limb, 0 center, +1 upper limb
+     horizon          apparent elevation of the skyline, degrees
+     dipHeight        meters above a lower horizon plane (0 for none)
+     pressure         hPa at the observer
+     tempC            deg C at the observer
+     refractionScale  1 = standard behavior, 0 = no refraction */
+  function pointAltitude(ms, o) {
+    var p = altAz(ms, o.lat, o.lon);
+    var hTrue = p.alt + o.diskFraction * p.sd;
+    var r = o.refractionScale * refractionArcmin(hTrue, o.pressure, o.tempC) / 60;
+    return { app: hTrue + r, refraction: r * 60, az: p.az, trueAlt: hTrue };
+  }
+
+  /* Skyline profile: integers in units of 0.005 degrees, one per half degree of azimuth from 56 degrees. */
+  var PROF_AZ0 = 56, PROF_STEP = 0.5, PROF_UNIT = 0.005;
+  function profileAt(p, az) {
+    var x = (az - PROF_AZ0) / PROF_STEP;
+    if (x <= 0) return p[0] * PROF_UNIT;
+    if (x >= p.length - 1) return p[p.length - 1] * PROF_UNIT;
+    var i = Math.floor(x);
+    return (p[i] + (p[i + 1] - p[i]) * (x - i)) * PROF_UNIT;
+  }
+
+  /* With o.profile and an azimuth, the skyline comes from the terrain profile; otherwise from o.horizon. */
+  function skyline(o, az) {
+    return (o.profile && az != null) ? profileAt(o.profile, az) : o.horizon;
+  }
+  function horizonAltitude(o, az) {
+    return skyline(o, az) - dipDegrees(o.dipHeight || 0);
+  }
+
+  function clearance(ms, o) {
+    var p = pointAltitude(ms, o);
+    return p.app - horizonAltitude(o, p.az);
+  }
+
+  /* Find the sunrise for the solar day centered on local mean solar noon of y-m-d.
+     Returns null if the point never clears the horizon that morning. */
+  function findSunrise(o, y, m, d) {
+    var noon = Date.UTC(y, m - 1, d, 12) - o.lon / 15 * 3600000;
+    /* A terrain skyline is jagged, so first find when the point clears a level line just
+       below the lowest part of the profile, then walk forward in 10 second steps. */
+    var c = o;
+    if (o.profile) {
+      var mn = Infinity;
+      for (var q = 0; q < o.profile.length; q++) if (o.profile[q] < mn) mn = o.profile[q];
+      c = {}; for (var key in o) c[key] = o[key];
+      c.profile = null; c.horizon = mn * PROF_UNIT - 0.05;
+    }
+    function bisect(lo, hi, oo) {
+      for (var k = 0; k < 34; k++) {
+        var mid = (lo + hi) / 2;
+        if (clearance(mid, oo) >= 0) hi = mid; else lo = mid;
+      }
+      return (lo + hi) / 2;
+    }
+    function result(ms) {
+      var pt = pointAltitude(ms, o);
+      return { ms: ms, az: pt.az, refraction: pt.refraction, apparentAlt: pt.app, horizon: skyline(o, pt.az) };
+    }
+    var step = 600000;
+    var t = noon - 12 * 3600000;
+    if (clearance(t, c) >= 0) return null;
+    for (var i = 0; i < 72; i++) {
+      var next = t + step;
+      if (clearance(next, c) >= 0) {
+        var ms0 = bisect(t, next, c);
+        if (!o.profile) return result(ms0);
+        var a = ms0, limit = ms0 + 3 * 3600000;
+        while (a < limit) {
+          var b = a + 10000;
+          if (clearance(b, o) >= 0) return result(bisect(a, b, o));
+          a = b;
+        }
+        return null;
+      }
+      t = next;
+    }
+    return null;
+  }
+
+  /* The textbook value: Sun's center 50 arcminutes below a flat sea-level horizon,
+     no refraction model. This is what most printed schedules use. */
+  function standardOpts(o) {
+    return {
+      lat: o.lat, lon: o.lon, diskFraction: 0, horizon: -50 / 60, dipHeight: 0,
+      pressure: 1010, tempC: 10, refractionScale: 0
+    };
+  }
+
+  var api = {
+    sunPosition: sunPosition,
+    altAz: altAz,
+    refractionArcmin: refractionArcmin,
+    dipDegrees: dipDegrees,
+    profileAt: profileAt,
+    skyline: skyline,
+    pointAltitude: pointAltitude,
+    horizonAltitude: horizonAltitude,
+    clearance: clearance,
+    findSunrise: findSunrise,
+    standardOpts: standardOpts
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.HanetzEngine = api;
+})(typeof window !== 'undefined' ? window : this);
+
+</script>
+<script>
+(function () {
+  'use strict';
+  var E = window.HanetzEngine;
+  var $ = function (id) { return document.getElementById(id); };
+
+  /* ---- The Ramat Shlomo schedule: the calculator's own spots and skylines, with the same forecast ---- */
+  var NETZ = {"main":{"spots":[[31.80517,35.23786,834,876],[31.80567,35.23929,831,998],[31.80693,35.23929,828,987],[31.81055,35.23833,819,968],[31.81318,35.23675,822,996],[31.80499,35.23775,834,872],[31.80508,35.2378,834,874],[31.80526,35.23802,835,889],[31.80531,35.23802,835,887],[31.80185,35.23733,819,987],[31.80553,35.23791,834,873],[31.80499,35.23759,832,857],[31.80526,35.23796,835,884],[31.80498,35.2378,834,876],[31.8058,35.23929,832,996],[31.80526,35.23907,827,986],[31.80499,35.2378,834,876],[31.80529,35.23801,835,887],[31.80522,35.2378,835,870],[31.80517,35.23796,834,886],[31.80571,35.23929,831,997],[31.80531,35.23796,835,883],[31.80117,35.23669,814,987],[31.80266,35.23685,817,899],[31.80327,35.23696,816,873],[31.80149,35.23706,816,991],[31.80666,35.23939,830,998],[31.80329,35.23807,817,966],[31.80531,35.23807,835,892],[31.80526,35.23807,835,893],[31.80522,35.23807,834,895],[31.80553,35.23786,834,868],[31.80552,35.2378,835,863],[31.80657,35.23939,832,998],[31.80531,35.23786,835,873],[31.81322,35.23669,822,995],[31.81304,35.2369,822,997],[31.81309,35.23685,822,997],[31.80751,35.23611,830,687],[31.80571,35.23802,832,879],[31.80544,35.23786,835,870],[31.80749,35.23611,830,687],[31.80502,35.23775,834,871],[31.80504,35.23775,834,870],[31.80522,35.23775,834,865],[31.8054,35.2378,835,866],[31.81331,35.23664,821,998],[31.80513,35.2378,834,873],[31.80639,35.23939,835,999],[31.80511,35.23775,834,868],[31.80643,35.23939,834,999],[31.80544,35.23802,835,884],[31.81358,35.22278,814,194],[31.81134,35.2369,815,887],[31.80679,35.23939,829,997],[31.80529,35.23807,835,893],[31.80556,35.23791,834,872],[31.80504,35.2377,834,865],[31.80158,35.23722,818,997],[31.80167,35.23722,819,991],[31.8054,35.23807,835,890],[31.80535,35.23807,835,891],[31.813,35.21733,799,13],[31.81363,35.22278,814,195],[31.81361,35.22278,814,195],[31.813,35.23696,822,998],[31.81358,35.22267,814,184],[31.81363,35.22272,814,190],[31.81325,35.21748,799,19],[31.81259,35.22309,812,181],[31.81264,35.22325,812,195],[31.81259,35.22341,811,202],[31.81295,35.23701,822,999],[31.80356,35.23807,818,953],[31.80261,35.23722,817,932],[31.8063,35.23939,835,1000],[31.80252,35.2378,817,984],[31.80234,35.23786,817,998],[31.80225,35.2378,818,999],[31.80225,35.23775,818,995],[31.80221,35.23611,817,871],[31.80295,35.23759,817,943],[31.80297,35.23759,817,942],[31.80516,35.2378,835,871],[31.80243,35.23791,817,998],[31.81232,35.22389,810,219],[31.80508,35.23775,834,869],[31.80684,35.23939,829,997],[31.81114,35.23669,815,858],[31.80549,35.2378,835,864],[31.80634,35.23939,835,1000],[31.80525,35.23786,835,875],[31.80526,35.23791,835,879],[31.80531,35.23775,834,863],[31.8032,35.23791,817,957],[31.80324,35.23802,817,964],[31.80279,35.2368,817,887],[31.80576,35.23929,832,997]],"days":[[0,-314,4323],[1,-313,5433],[2,-301,4338],[3,-299,4608],[4,-299,4383],[5,-293,5148],[6,-288,4863],[7,-283,4863],[8,-278,4818],[9,-286,4953],[10,-288,4833],[11,-301,4968],[11,-303,4968],[5,-298,5073],[5,-294,5073],[5,-293,5073],[5,-293,5043],[12,-296,5043],[7,-296,5043],[7,-296,5043],[5,-297,4998],[13,-298,4998],[14,-298,4998],[14,-300,4998],[14,-301,4998],[14,-303,4953],[14,-304,4953],[14,-305,4953],[14,-306,4953],[14,-306,4953],[14,-305,4953],[14,-304,4953],[14,-304,4953],[14,-304,4953],[14,-304,4953],[14,-305,4953],[14,-305,4953],[14,-306,4953],[14,-306,4953],[14,-305,4953],[14,-303,4953],[14,-302,4953],[14,-300,4998],[14,-299,4998],[15,-298,4998],[16,-297,4998],[7,-296,4998],[7,-296,5043],[17,-296,5043],[18,-294,5043],[5,-293,5073],[5,-293,5073],[5,-297,5073],[5,-302,4968],[11,-305,4968],[10,-292,4803],[9,-282,4953],[9,-279,4953],[7,-281,4863],[19,-287,4863],[6,-292,5148],[4,-300,4383],[2,-294,4338],[2,-300,4338],[20,-310,5433],[21,-315,4323],[0,-314,4428],[0,-303,4428],[22,-296,5478],[22,-279,5658],[23,-267,5643],[24,-257,4923],[5,-249,4923],[25,-240,4413],[26,-238,4653],[26,-221,4653],[27,-219,4458],[28,-203,4653],[29,-197,4653],[30,-189,4803],[31,-183,4788],[21,-174,4818],[8,-167,4803],[32,-161,4908],[33,-158,4758],[8,-168,4773],[8,-170,4773],[8,-168,4773],[8,-171,4788],[8,-175,4803],[34,-180,4848],[8,-178,4833],[8,-173,4833],[35,-177,4893],[8,-183,4848],[17,-193,4878],[18,-187,4893],[8,-190,4908],[8,-191,4923],[8,-197,4983],[8,-199,4983],[36,-199,5013],[37,-212,5088],[38,-220,5103],[8,-228,5073],[8,-222,5073],[39,-222,4953],[8,-219,5073],[8,-218,4983],[40,-224,4998],[8,-225,4998],[8,-220,5088],[41,-223,5118],[8,-225,5103],[42,-218,5193],[5,-208,5343],[43,-190,5313],[8,-193,5478],[8,-176,5448],[42,-169,5388],[44,-164,5913],[45,-161,5568],[8,-154,5913],[17,-147,5673],[16,-139,5463],[46,-151,5418],[46,-159,5538],[8,-170,5523],[5,-174,5883],[29,-177,6093],[34,-160,5718],[7,-152,5523],[47,-146,5613],[47,-135,5493],[8,-125,5523],[48,-121,5658],[5,-120,5643],[49,-132,5988],[5,-128,5718],[16,-116,5838],[41,-114,5763],[41,-117,5988],[50,-123,6063],[48,-130,6018],[51,-128,5748],[8,-115,5793],[33,-101,5733],[42,-109,5808],[52,-140,6123],[53,-129,6258],[54,-136,5928],[49,-147,6003],[38,-147,6213],[41,-147,6243],[8,-142,6228],[8,-135,5808],[8,-125,5808],[42,-117,6168],[47,-109,6228],[5,-108,6288],[12,-107,6288],[12,-105,6348],[8,-101,6348],[8,-96,6078],[55,-87,6078],[56,-75,6138],[56,-69,6108],[8,-62,6108],[57,-56,6168],[8,-53,6213],[8,-39,6213],[58,-30,6288],[59,-18,6273],[60,-14,6138],[61,-23,5793],[8,-20,5793],[62,-40,6243],[63,-61,6663],[64,-80,6633],[65,-71,6513],[66,-89,5763],[67,-111,5778],[67,-102,5778],[68,-115,5943],[69,-125,5913],[70,-150,5913],[71,-139,5898],[72,-152,5778],[72,-148,5778],[38,-152,5823],[41,-160,5823],[41,-156,5868],[41,-151,5868],[73,-147,5823],[74,-144,5868],[45,-142,5883],[40,-137,18],[75,-135,5358],[8,-130,5373],[8,-125,5373],[8,-119,5373],[76,-118,7293],[77,-121,7293],[78,-123,7293],[78,-114,7293],[78,-106,7293],[79,-99,5403],[80,-94,5433],[81,-88,5418],[82,-85,5148],[83,-82,5508],[44,-80,5508],[44,-79,5508],[44,-79,5508],[44,-79,5508],[44,-79,5508],[44,-79,5508],[44,-79,5508],[44,-80,5508],[83,-82,5508],[82,-85,5148],[81,-88,5418],[80,-94,5433],[79,-99,5403],[78,-107,7293],[78,-115,7293],[78,-124,7293],[84,-121,7293],[76,-118,7293],[8,-119,5373],[8,-125,5373],[8,-130,5373],[75,-135,5358],[40,-137,18],[45,-142,5883],[74,-144,5868],[73,-147,5823],[41,-151,5868],[41,-156,5868],[41,-160,5823],[38,-153,5823],[72,-148,5778],[72,-153,5778],[85,-139,5898],[70,-150,5913],[69,-126,5913],[68,-115,5943],[67,-101,5883],[67,-112,5778],[66,-91,5763],[65,-76,6513],[52,-80,6633],[64,-67,6633],[62,-42,6243],[8,-19,5808],[61,-24,5793],[61,-15,6138],[48,-16,6123],[59,-28,6288],[48,-37,6183],[8,-52,6213],[43,-55,6168],[8,-60,6168],[8,-67,6108],[56,-74,6138],[55,-84,6078],[8,-94,6078],[8,-100,6348],[12,-103,6348],[12,-107,6348],[86,-109,6288],[47,-108,6228],[42,-115,6168],[8,-122,6168],[8,-131,5808],[8,-143,6228],[41,-143,6243],[38,-147,6213],[8,-144,6198],[87,-146,5988],[88,-139,6258],[52,-143,6123],[52,-125,6063],[8,-102,5748],[8,-105,5748],[8,-123,5793],[89,-133,6093],[50,-128,6063],[48,-119,5748],[41,-117,5763],[8,-111,5838],[5,-122,5838],[5,-131,5718],[86,-130,5988],[2,-114,5628],[90,-125,5658],[91,-128,5493],[47,-140,5613],[7,-148,5523],[92,-154,5523],[92,-165,5703],[55,-175,6093],[32,-172,5883],[8,-165,5523],[46,-157,5538],[46,-148,5418],[6,-143,5463],[8,-148,5673],[34,-156,5913],[93,-161,5913],[44,-165,5388],[18,-170,5388],[8,-179,5448],[8,-192,5478],[43,-192,5313],[5,-210,5343],[42,-219,5193],[8,-226,5103],[41,-222,5118],[8,-220,5088],[8,-226,4998],[40,-223,4998],[8,-218,4983],[8,-219,5073],[39,-222,4953],[8,-222,5073],[8,-228,5073],[38,-220,5103],[36,-212,5088],[36,-200,5013],[8,-198,4983],[8,-198,4983],[48,-196,4923],[8,-190,4908],[18,-186,4893],[17,-192,4878],[8,-184,4848],[8,-175,4833],[8,-172,4833],[8,-177,4833],[34,-181,4848],[8,-176,4803],[8,-172,4788],[8,-169,4788],[8,-169,4773],[34,-172,4773],[33,-160,4758],[32,-160,4908],[8,-164,4908],[8,-172,4803],[31,-180,4788],[12,-186,4803],[29,-194,4803],[28,-202,4653],[94,-208,4458],[95,-220,4458],[26,-239,4653],[25,-234,4413],[7,-244,4608],[5,-255,4923],[96,-261,4443],[97,-274,4908],[22,-288,5478],[5,-297,5658],[0,-310,4428]],"area":[6,6,6,4,2,6,6,6,6,7,6,6,6,6,6,6,6,6,6,6,6,6,7,7,7,7,6,7,6,6,6,6,6,6,6,2,2,2,5,6,6,5,6,6,6,6,2,6,6,6,6,6,0,3,6,6,6,6,7,7,6,6,1,0,0,2,0,0,1,0,0,0,2,7,7,6,7,7,7,7,7,7,7,6,7,0,6,6,3,6,6,6,6,6,7,7,7,6]},"second":{"spots":[[31.81175,35.21692,799,0],[31.81175,35.21697,799,0],[31.81193,35.21697,800,0],[31.81166,35.21697,799,0],[31.81138,35.21891,803,0],[31.81139,35.21893,803,0],[31.81141,35.21891,803,0],[31.81147,35.21891,803,0],[31.81154,35.21891,803,0],[31.81156,35.21891,803,0],[31.81165,35.21897,803,0],[31.81159,35.21891,803,0],[31.81166,35.21898,803,0],[31.81198,35.21697,800,0],[31.8118,35.21697,800,0],[31.81166,35.21686,799,0],[31.81153,35.21665,796,0],[31.81148,35.21665,796,0],[31.81139,35.21665,796,0],[31.81135,35.21665,795,0],[31.81135,35.22178,808,0],[31.81117,35.22163,806,0],[31.81189,35.21919,803,0],[31.81166,35.2194,804,0],[31.81162,35.21909,803,0],[31.8118,35.22178,809,0],[31.81175,35.22184,809,0],[31.81166,35.22178,809,0],[31.81171,35.22194,809,0],[31.81153,35.22215,810,0],[31.81147,35.22219,810,0],[31.81141,35.22219,809,0],[31.81139,35.22221,809,0],[31.81155,35.22214,810,0],[31.81151,35.22219,810,0],[31.81148,35.22221,810,0],[31.81144,35.22221,810,0],[31.81157,35.2221,810,0],[31.81148,35.2221,809,0],[31.81148,35.22205,809,0],[31.81139,35.22205,809,0],[31.81139,35.2221,809,0],[31.81143,35.22214,809,0],[31.81126,35.22221,808,0],[31.81117,35.22226,807,0],[31.81108,35.22226,807,0],[31.81094,35.22221,806,0],[31.81085,35.22221,805,0],[31.81081,35.22221,805,0],[31.8118,35.22168,809,0],[31.8118,35.22173,809,0],[31.81175,35.22173,809,0],[31.81166,35.22168,809,0],[31.8113,35.22226,809,0],[31.81135,35.22226,809,0],[31.81139,35.22226,809,0],[31.81157,35.22173,809,0],[31.8109,35.22237,805,0],[31.8109,35.22231,805,0],[31.81153,35.2221,809,0],[31.81157,35.222,809,0],[31.81175,35.22178,809,0],[31.81085,35.22226,805,0],[31.8109,35.22247,804,0],[31.81332,35.2175,798,0],[31.81319,35.2175,799,0],[31.81297,35.2175,800,0],[31.81283,35.2175,800,0],[31.8131,35.2175,800,0],[31.81126,35.22215,808,0],[31.8113,35.22189,808,0],[31.81292,35.21792,799,0],[31.81325,35.21748,799,0],[31.81148,35.22189,809,0],[31.81085,35.22252,803,0],[31.81087,35.22256,803,0],[31.81162,35.22194,809,0],[31.81166,35.22194,809,0],[31.81166,35.222,809,0],[31.81121,35.22226,808,0],[31.81135,35.22221,809,0],[31.81085,35.22263,803,0],[31.8109,35.22226,805,0],[31.8113,35.22221,809,0],[31.81144,35.22205,809,0],[31.81132,35.22219,809,0],[31.81166,35.21946,804,0],[31.81189,35.21887,802,0],[31.81117,35.22157,806,0]],"days":[[0,502,210],[1,489,210],[2,474,210],[3,466,210],[4,447,195],[4,435,195],[4,427,192],[4,416,192],[4,404,192],[5,392,192],[5,379,198],[6,365,192],[6,363,192],[6,362,198],[7,357,198],[7,355,198],[7,353,198],[8,349,198],[8,347,198],[8,346,198],[8,344,198],[9,343,195],[9,342,195],[10,342,198],[11,341,198],[12,340,195],[12,340,195],[12,339,195],[12,339,195],[11,338,198],[11,338,198],[11,337,198],[11,337,198],[11,337,198],[11,337,198],[11,338,198],[11,338,198],[12,339,195],[12,339,195],[12,339,195],[12,340,195],[12,341,195],[10,341,198],[11,342,201],[9,343,195],[9,344,195],[8,345,198],[8,347,198],[8,348,198],[8,352,198],[7,355,198],[7,357,198],[7,361,198],[6,363,192],[6,363,192],[5,375,198],[5,388,192],[4,400,192],[4,413,192],[4,425,192],[4,433,192],[4,441,195],[3,462,210],[13,469,210],[1,487,210],[14,494,207],[15,517,210],[15,530,210],[16,568,210],[17,591,213],[18,608,210],[19,647,210],[20,686,180],[21,711,165],[22,724,189],[23,706,189],[24,720,189],[24,731,189],[25,642,180],[26,589,177],[25,576,177],[25,556,177],[25,524,177],[25,479,177],[25,428,177],[25,394,174],[26,397,171],[27,397,171],[25,365,174],[25,100,141],[25,-30,141],[28,-55,138],[29,-59,135],[30,-72,135],[31,-67,138],[32,-32,138],[31,6,135],[33,28,138],[29,35,135],[34,33,135],[35,32,138],[36,39,135],[32,48,135],[29,58,132],[37,62,132],[38,69,132],[39,77,132],[40,85,132],[40,99,132],[41,117,138],[42,136,141],[25,165,141],[26,155,147],[26,153,141],[28,148,141],[28,149,141],[35,148,138],[35,148,138],[35,149,138],[26,148,144],[28,141,141],[28,141,141],[35,140,138],[35,141,138],[35,149,138],[32,157,138],[35,163,138],[35,168,141],[36,175,141],[32,183,141],[32,195,141],[32,209,141],[32,232,144],[43,268,141],[44,302,141],[45,338,144],[46,362,144],[47,390,141],[48,424,141],[25,432,147],[25,415,147],[25,399,150],[25,370,150],[25,342,150],[49,312,150],[50,262,150],[50,165,150],[49,-1,147],[50,-62,162],[51,-85,162],[50,-100,162],[25,-121,6228],[26,-127,6348],[52,-112,5928],[52,-105,6318],[36,-97,6318],[36,-93,6348],[30,-94,6408],[53,-92,6483],[32,-86,6468],[32,-80,6468],[54,-73,6198],[55,-63,6258],[35,-55,6228],[35,-48,6228],[56,-39,6288],[57,-34,5583],[58,-26,5628],[45,-11,5628],[59,-7,6378],[60,-3,6393],[61,0,5928],[62,9,5913],[57,15,5913],[63,19,6168],[64,-3,6198],[65,-40,6588],[66,-57,6723],[67,-68,6723],[68,-71,6798],[69,-78,5793],[70,-94,5808],[71,-95,5913],[72,-115,5943],[28,-118,5913],[28,-147,5913],[32,-139,5913],[54,-133,5178],[55,-126,5178],[73,-120,5478],[73,-112,5478],[59,-99,5463],[74,-92,5163],[74,-84,5163],[75,-75,5238],[39,-70,5238],[60,-63,5223],[76,-55,5238],[76,-48,5253],[77,-42,5253],[78,-41,5253],[31,-42,5253],[41,-44,5598],[79,-45,5598],[79,-45,5598],[79,-39,5598],[41,-34,5598],[80,-29,5283],[32,-26,5193],[32,-22,5193],[35,-19,5193],[35,-17,5193],[35,-16,5193],[35,-15,5193],[35,-14,5193],[35,-14,5193],[35,-15,5193],[35,-16,5193],[35,-17,5193],[35,-20,5193],[32,-22,5193],[32,-26,5193],[80,-29,5283],[41,-34,5598],[79,-39,5598],[79,-45,5598],[79,-45,5598],[41,-44,5598],[31,-42,5253],[78,-41,5253],[78,-42,5253],[76,-48,5253],[76,-55,5238],[60,-63,5223],[39,-70,5238],[75,-75,5238],[74,-84,5163],[74,-92,5163],[32,-99,5163],[73,-112,5478],[73,-120,5478],[55,-126,5178],[54,-133,5178],[32,-139,5913],[28,-146,5913],[28,-120,5913],[72,-115,5943],[71,-96,5913],[70,-96,5808],[69,-80,5793],[68,-71,6798],[67,-68,6723],[66,-59,6723],[65,-42,6588],[64,-8,6588],[81,19,6168],[57,16,5913],[82,10,5913],[61,1,5928],[60,-2,6393],[59,-6,6378],[55,-10,6378],[45,-23,5628],[57,-34,5583],[56,-37,6288],[30,-46,6228],[35,-54,6228],[36,-60,6048],[55,-70,6198],[55,-78,6198],[36,-85,6468],[79,-91,6423],[54,-93,6408],[29,-93,6408],[36,-95,6348],[61,-103,6303],[52,-109,5928],[61,-121,6348],[25,-125,6348],[50,-111,6228],[50,-86,162],[51,-93,165],[49,-40,147],[50,107,150],[50,230,150],[50,293,150],[25,329,150],[25,356,150],[25,384,150],[25,406,150],[25,423,147],[26,436,147],[47,404,144],[46,375,144],[46,356,141],[45,330,141],[44,297,141],[83,260,144],[32,219,144],[32,204,141],[32,190,141],[32,180,141],[36,173,141],[35,166,138],[35,161,138],[32,155,138],[35,147,138],[35,141,138],[35,142,138],[28,140,141],[28,141,141],[26,148,144],[35,149,138],[35,148,138],[35,148,138],[28,149,141],[28,148,141],[26,153,141],[26,155,147],[50,167,147],[42,136,141],[41,116,138],[40,99,132],[40,85,132],[84,77,135],[38,69,132],[37,62,132],[29,58,132],[32,49,135],[36,39,135],[35,32,138],[34,33,135],[29,35,135],[33,29,135],[85,1,135],[80,-29,135],[31,-63,138],[30,-61,135],[35,-56,135],[28,-53,141],[25,-26,141],[25,-2,141],[25,324,177],[29,400,168],[27,392,171],[25,390,174],[25,418,177],[25,464,177],[25,511,177],[25,549,177],[25,571,177],[26,585,177],[25,624,180],[25,697,180],[24,707,189],[86,720,186],[87,736,207],[88,700,180],[20,702,180],[19,665,210],[18,618,210],[18,600,210],[16,572,210],[15,551,210],[15,520,210]],"area":[1,1,1,1,2,2,2,2,2,2,2,2,2,1,1,1,1,1,1,1,3,3,2,2,2,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,3,0,0,0,0,0,3,3,0,0,3,3,3,3,3,3,3,3,3,3,3,3,3,2,2,3],"station":{}}};
+  var RS_START = Date.UTC(2026, 10, 19);
+  /* One forecast for the Ramat Shlomo netz times on every page (calculator, netz map, explore), so the three pages
+     use the same air: Open-Meteo at 31.8125, 35.2225, 810 m, read off at the sunrise minute and rounded to 0.1. */
+  var RSAIR = { t: null, T: null, P: null };
+  function rsAirLoad(done) {
+    fetch('https://api.open-meteo.com/v1/forecast?latitude=31.8125&longitude=35.2225&elevation=810&hourly=temperature_2m,surface_pressure&past_days=7&forecast_days=16&timeformat=unixtime&timezone=UTC', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http'); return r.json(); })
+      .then(function (j) { var h = j && j.hourly; if (!h || !h.time || !h.temperature_2m || !h.surface_pressure) throw new Error('shape'); RSAIR.t = h.time; RSAIR.T = h.temperature_2m; RSAIR.P = h.surface_pressure; if (done) done(); })
+      .catch(function () {});
+  }
+  function rsAirAt(ms) {
+    if (!RSAIR.t) return null;
+    var s = ms / 1000, t = RSAIR.t;
+    for (var k = 0; k < t.length - 1; k++) if (t[k] <= s && s <= t[k + 1]) {
+      var a = RSAIR.T[k], b = RSAIR.T[k + 1], p = RSAIR.P[k], q = RSAIR.P[k + 1];
+      if (a == null || b == null || p == null || q == null) return null;
+      var f = (s - t[k]) / (t[k + 1] - t[k]);
+      return [Math.round((a + f * (b - a)) * 10) / 10, Math.round((p + f * (q - p)) * 10) / 10];
+    }
+    return null;
+  }
+
+  function ymd(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); return m ? [+m[1], +m[2], +m[3]] : null; }
+  function rsIndex(s) {
+    var d = ymd(s); if (!d) return -1;
+    var mo = d[1], da = d[2]; if (mo === 2 && da === 29) da = 28;
+    var yr = (mo > 11 || (mo === 11 && da >= 19)) ? 2026 : 2027;
+    return Math.round((Date.UTC(yr, mo - 1, da) - RS_START) / 86400000);
+  }
+  function rsRise(set, s, P, T) {
+    var n = rsIndex(s), d = ymd(s); if (!d || !(n >= 0 && n < 365)) return null;
+    var day = set.days[n], sp = set.spots[day[0]], h = day[1] / 1000;
+    var o = { lat: sp[0], lon: sp[1], diskFraction: 1, horizon: 0, dipHeight: 0, pressure: P, tempC: T, refractionScale: 1, profile: null };
+    var noon = Date.UTC(d[0], d[1] - 1, d[2], 12) - sp[1] / 15 * 3600000, lo = noon - 8 * 3600000, hi = noon;
+    for (var k = 0; k < 45; k++) { var m = (lo + hi) / 2; if (E.pointAltitude(m, o).app < h) lo = m; else hi = m; }
+    return { ms: hi, g: sp[2] };
+  }
+  function rsCalc(set, s) {
+    var r0 = rsRise(set, s, 926, 12); if (!r0) return null;
+    var w = rsAirAt(r0.ms); if (!w) return { ms: r0.ms, fc: null };
+    var r = rsRise(set, s, w[1] * Math.exp(-(r0.g - 810) / 8434), w[0]); return { ms: r.ms, fc: w };
+  }
+
+  /* ---- Settings ---- */
+  var DEF = { src: 'rs-main', lat: '', lon: '', margin: 1000, manual: '', countdown: true, past: true, theme: 'navy', items: [
+    { name: 'Brachos', min: 35, on: true }, { name: 'Kaddish', min: 11, on: true }, { name: 'Barchu', min: 10.5, on: true },
+    { name: 'Shema', min: 7, on: true }, { name: 'V\u2019yatziv', min: 3, on: true }, { name: 'Tehillos', min: 1, on: true },
+    { name: 'Netz', min: 0, on: true, netz: true }] };
+  var KEY = 'hanetz-clock';
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+  function load() {
+    var c = null; try { c = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    return fix(c);
+  }
+  function fix(c) {
+    var d = clone(DEF); if (!c || typeof c !== 'object') return d;
+    ['src', 'lat', 'lon', 'manual', 'theme'].forEach(function (k) { if (typeof c[k] === 'string') d[k] = c[k]; });
+    if (isFinite(+c.margin)) d.margin = Math.max(0, Math.min(3000, +c.margin));
+    if (typeof c.countdown === 'boolean') d.countdown = c.countdown;
+    if (typeof c.past === 'boolean') d.past = c.past;
+    if (Array.isArray(c.items) && c.items.length) d.items = c.items.filter(function (x) { return x && typeof x.name === 'string'; }).map(function (x) { return { name: x.name.slice(0, 40), min: Math.max(0, Math.min(180, +x.min || 0)), on: x.on !== false, netz: !!x.netz }; });
+    if (!d.items.some(function (x) { return x.netz; })) d.items.push({ name: 'Netz', min: 0, on: true, netz: true });
+    if (['rs-main', 'rs-second', 'spot', 'town', 'beyond', 'manual'].indexOf(d.src) < 0) d.src = 'rs-main';
+    if (['navy', 'black', 'white'].indexOf(d.theme) < 0) d.theme = 'navy';
+    return d;
+  }
+  var cfg = load();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) {} }
+  (function fromLink() {
+    var m = /[#&]s=([^&]+)/.exec(location.hash); if (!m) return;
+    try { var j = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/'))))); cfg = fix(j); save(); } catch (e) {}
+    history.replaceState(null, '', location.pathname + location.search);
+  })();
+  function usesPlace() { return cfg.src === 'spot' || cfg.src === 'town' || cfg.src === 'beyond'; }
+  function place() { var a = parseFloat(cfg.lat), b = parseFloat(cfg.lon); return isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180 ? [a, b] : null; }
+
+  /* ---- Time helpers ---- */
+  var TZ = 'Asia/Jerusalem';
+  function tz() { return (usesPlace() && EXTZ) || TZ; }
+  function partsIn(ms, zone) {
+    var f = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+    var o = {}; f.formatToParts(new Date(ms)).forEach(function (p) { o[p.type] = p.value; }); return o;
+  }
+  function dayIn(ms, zone) { var o = partsIn(ms, zone); return o.year + '-' + o.month + '-' + o.day; }
+  function addDay(s, n) { var d = ymd(s), t = new Date(Date.UTC(d[0], d[1] - 1, d[2] + (n || 1))); return t.toISOString().slice(0, 10); }
+  function hms(ms, zone) { var o = partsIn(Math.round(ms / 1000) * 1000, zone); return o.hour + ':' + o.minute + ':' + o.second; }
+  function wallMs(day, hh, mm, ss, zone) {
+    var d = ymd(day), guess = Date.UTC(d[0], d[1] - 1, d[2], hh, mm, ss);
+    for (var i = 0; i < 3; i++) { var o = partsIn(guess, zone), seen = Date.UTC(+o.year, +o.month - 1, +o.day, +o.hour, +o.minute, +o.second); guess += Date.UTC(d[0], d[1] - 1, d[2], hh, mm, ss) - seen; }
+    return guess;
+  }
+  function longDate(day, zone) {
+    var d = ymd(day); return new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(Date.UTC(d[0], d[1] - 1, d[2], 12)));
+  }
+  function cdTxt(s) {
+    s = Math.max(0, Math.ceil(s)); var h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
+    return h ? h + ':' + (m < 10 ? '0' : '') + m : m + ':' + (x < 10 ? '0' : '') + x;
+  }
+
+  /* ---- Netz from Explore, for a shul anywhere: Explore runs quietly in a hidden frame and hands back its answers ---- */
+  var EX = {}, EXTZ = null, exFrame = null, exFor = null, exTimer = null, exErr = null;
+  function exKey(day) { var p = place(); return p ? day + '|' + p[0].toFixed(5) + ',' + p[1].toFixed(5) + '|' + cfg.margin : null; }
+  function runExplore(day) {
+    var p = place(), key = exKey(day); if (!p || exFor === key) return;
+    if (exFrame) exFrame.remove();
+    exFor = key; exErr = null;
+    exFrame = document.createElement('iframe');
+    exFrame.setAttribute('aria-hidden', 'true'); exFrame.tabIndex = -1; exFrame.title = 'netz search';
+    exFrame.style.cssText = 'position:fixed;left:-12000px;top:0;width:1100px;height:900px;border:0;visibility:hidden;pointer-events:none';
+    exFrame.src = '/hanetz/explore/#p=' + p[0].toFixed(5) + ',' + p[1].toFixed(5) + '&m=' + (cfg.src === 'beyond' ? cfg.margin : 1000) + '&n=100&d=' + day + '&b=1';
+    document.body.appendChild(exFrame);
+    clearTimeout(exTimer);
+    exTimer = setTimeout(function () { if (exFor === key) { exErr = 'The netz search did not finish. It will try again in a few minutes.'; exFor = null; if (exFrame) { exFrame.remove(); exFrame = null; } } }, 150000);
+  }
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'hanetz-explore') return;
+    var d = e.data, key = exKey(d.date); if (!key) return;
+    EX[key] = { spot: d.spot, town: d.town, beyond: d.beyond, tz: d.tz, wx: d.wx, at: Date.now() };
+    if (d.tz) EXTZ = d.tz;
+    if (exFor === key) { exFor = null; clearTimeout(exTimer); setTimeout(function () { if (exFrame && !exFor) { exFrame.remove(); exFrame = null; } }, 500); }
+    tick(true);
+  });
+
+  /* ---- The netz for a day, from the chosen source ---- */
+  function netzFor(day) {
+    var z = tz();
+    if (cfg.src === 'rs-main' || cfg.src === 'rs-second') {
+      var r = rsCalc(cfg.src === 'rs-main' ? NETZ.main : NETZ.second, day);
+      return r ? { ms: r.ms, wx: r.fc, note: r.fc ? 'forecast' : 'standard' } : { err: 'No netz for this date.' };
+    }
+    if (cfg.src === 'manual') {
+      var m = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/.exec(cfg.manual || '');
+      if (!m) return { err: 'Type a netz time in the settings, for example 06:35:10.' };
+      return { ms: wallMs(day, +m[1], +m[2], +(m[3] || 0), z), note: 'manual' };
+    }
+    var p = place(); if (!p) return { err: 'Set the shul\u2019s location in the settings.' };
+    var ex = EX[exKey(day)];
+    if (!ex) { runExplore(day); return { wait: true }; }
+    var near = null; ['spot', 'town', 'beyond'].forEach(function (k) { if (k === cfg.src) near = ex[k]; });
+    var stale = Date.now() - ex.at;
+    var res = near ? { ms: near.ms, wx: ex.wx, note: ex.wx ? 'forecast' : 'standard', at: ex.at } : { err: 'The sun does not clear the skyline there on this date.' };
+    if (near && (stale > 6 * 3600000 || (stale > 30 * 60000 && near.ms - Date.now() < 3 * 3600000 && near.ms > Date.now()))) runExplore(day);
+    return res;
+  }
+
+  /* ---- Drawing ---- */
+  var lastSig = '', lastDay = null;
+  function srcLabel() {
+    return { 'rs-main': 'Netz: Ramat Shlomo, within 1 km of the neighborhood', 'rs-second': 'Netz: Ramat Shlomo, second zman', spot: 'Netz: visible at the shul',
+      town: 'Netz: earliest in the town', beyond: 'Netz: earliest up to ' + cfg.margin + ' m beyond the town', manual: 'Netz: typed in by hand' }[cfg.src];
+  }
+  function tick(force) {
+    var now = Date.now(), z = tz(), today = dayIn(now, z);
+    $('now').textContent = hms(now, z);
+    var day = today, n = netzFor(day);
+    if (n && n.ms && now > n.ms + 30 * 60000) { day = addDay(today, 1); n = netzFor(day); }
+    $('date').textContent = longDate(day, z) + (day !== today ? ' \u00b7 tomorrow' : '');
+    var board = $('board');
+    if (!n || n.err || n.wait) {
+      var msg = n && n.err ? n.err : (exErr || 'Working out netz for this place\u2026');
+      if (lastSig !== 'm' + msg) { board.innerHTML = '<div class="msg"></div>'; board.firstChild.textContent = msg; lastSig = 'm' + msg; }
+      $('src').textContent = srcLabel(); $('upd').textContent = '';
+      return;
+    }
+    var rows = cfg.items.map(function (it, i) { return { i: i, it: it, ms: n.ms - Math.round(it.min * 60) * 1000 }; }).filter(function (r) { return r.it.on; });
+    rows.sort(function (a, b) { return a.ms - b.ms || a.i - b.i; });
+    var nextIdx = -1; for (var k = 0; k < rows.length; k++) if (rows[k].ms > now) { nextIdx = k; break; }
+    var show = rows.filter(function (r, k) { return cfg.past || k >= nextIdx || nextIdx < 0 && false; });
+    if (!cfg.past && nextIdx < 0) show = rows.filter(function (r) { return r.it.netz; });
+    var sig = day + '|' + n.ms + '|' + show.map(function (r) { return r.i + ':' + r.it.name + ':' + (rows.indexOf(r) < nextIdx ? 'p' : rows.indexOf(r) === nextIdx ? 'n' : 'f'); }).join(',') + '|' + cfg.countdown;
+    if (force || sig !== lastSig) {
+      board.className = cfg.countdown ? '' : 'nocd';
+      board.style.setProperty('--n', Math.max(show.length, 4));
+      board.innerHTML = '';
+      show.forEach(function (r) {
+        var k = rows.indexOf(r), el = document.createElement('div');
+        el.className = 'row' + (r.it.netz ? ' netz' : '') + (k < nextIdx || nextIdx < 0 ? ' past' : '') + (k === nextIdx ? ' next' : '');
+        var a = document.createElement('span'); a.className = 'nm'; a.textContent = r.it.name;
+        var b = document.createElement('span'); b.className = 'tm'; b.textContent = hms(r.ms, z);
+        var c = document.createElement('span'); c.className = 'cd'; if (k === nextIdx) c.id = 'cd';
+        el.appendChild(a); el.appendChild(b); el.appendChild(c); board.appendChild(el);
+      });
+      lastSig = sig;
+    }
+    var cd = $('cd'); if (cd && nextIdx >= 0) { var left = (rows[nextIdx].ms - now) / 1000; cd.textContent = cfg.countdown && left <= 3600 ? cdTxt(left) : ''; }
+    $('src').textContent = srcLabel();
+    var u = '';
+    if (n.note === 'forecast') u = 'With the forecast (' + n.wx[0].toFixed(1) + '\u00b0C, ' + Math.round(n.wx[1]) + ' hPa)';
+    else if (n.note === 'standard') u = 'Standard air (no forecast for this date yet)';
+    else if (n.note === 'manual') u = 'Set by hand';
+    if (n.at) u += ', checked ' + hms(n.at, z).slice(0, 5);
+    else if (n.note === 'forecast' && RSAIR.at) u += ', updated ' + hms(RSAIR.at, z).slice(0, 5);
+    $('upd').textContent = u;
+    lastDay = day;
+  }
+  var origLoad = rsAirLoad;
+  rsAirLoad = function (done) { origLoad(function () { RSAIR.at = Date.now(); if (done) done(); }); };
+  function loop() { tick(false); setTimeout(loop, 1000 - Date.now() % 1000 + 5); }
+
+  /* ---- Settings screen ---- */
+  function applyTheme() { var h = document.documentElement; h.classList.toggle('t-black', cfg.theme === 'black'); h.classList.toggle('t-white', cfg.theme === 'white'); var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = cfg.theme === 'white' ? '#ffffff' : cfg.theme === 'black' ? '#000000' : '#0b1a36'; }
+  function fillSettings() {
+    document.querySelectorAll('input[name=src]').forEach(function (r) { r.checked = r.value === cfg.src; });
+    document.querySelectorAll('input[name=theme]').forEach(function (r) { r.checked = r.value === cfg.theme; });
+    $('f-margin').value = cfg.margin; $('f-manual').value = cfg.manual; $('f-lat').value = cfg.lat; $('f-lon').value = cfg.lon;
+    $('f-cd').checked = cfg.countdown; $('f-past').checked = cfg.past;
+    drawItems();
+  }
+  function drawItems() {
+    var tb = $('items').tBodies[0]; tb.innerHTML = '';
+    cfg.items.forEach(function (it, i) {
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td class="c"><input type="checkbox" aria-label="Show this line"></td><td><input type="text" aria-label="Name" maxlength="40"></td>' +
+        '<td class="m"><input type="number" class="sm" min="0" max="180" step="0.5" aria-label="Minutes before netz"></td><td class="u"></td>' +
+        '<td class="mv"><button type="button" aria-label="Move up">\u2191</button> <button type="button" aria-label="Move down">\u2193</button></td>';
+      var ins = tr.querySelectorAll('input'), bt = tr.querySelectorAll('button');
+      ins[0].checked = it.on; ins[1].value = it.name; ins[2].value = it.min;
+      if (it.netz) { ins[2].disabled = true; ins[2].value = 0; }
+      var u = tr.querySelector('.u'); var showU = function () { var s = Math.round(it.min * 60); u.textContent = it.netz ? 'the netz itself' : (Math.floor(s / 60) + ' min ' + (s % 60) + ' s before'); }; showU();
+      ins[0].addEventListener('change', function () { it.on = ins[0].checked; save(); tick(true); });
+      ins[1].addEventListener('input', function () { it.name = ins[1].value.slice(0, 40); save(); tick(true); });
+      ins[2].addEventListener('input', function () { var v = parseFloat(ins[2].value); if (isFinite(v) && v >= 0 && v <= 180) { it.min = v; showU(); save(); tick(true); } });
+      bt[0].addEventListener('click', function () { if (i > 0) { cfg.items.splice(i - 1, 0, cfg.items.splice(i, 1)[0]); save(); drawItems(); tick(true); } });
+      bt[1].addEventListener('click', function () { if (i < cfg.items.length - 1) { cfg.items.splice(i + 1, 0, cfg.items.splice(i, 1)[0]); save(); drawItems(); tick(true); } });
+      tb.appendChild(tr);
+    });
+  }
+  function bindSettings() {
+    document.querySelectorAll('input[name=src]').forEach(function (r) { r.addEventListener('change', function () { cfg.src = r.value; save(); tick(true); }); });
+    document.querySelectorAll('input[name=theme]').forEach(function (r) { r.addEventListener('change', function () { cfg.theme = r.value; save(); applyTheme(); }); });
+    $('f-margin').addEventListener('input', function () { var v = +$('f-margin').value; if (isFinite(v) && v >= 0 && v <= 3000) { cfg.margin = v; save(); } });
+    $('f-manual').addEventListener('input', function () { cfg.manual = $('f-manual').value; save(); tick(true); });
+    $('f-lat').addEventListener('input', function () { cfg.lat = $('f-lat').value.trim(); save(); });
+    $('f-lon').addEventListener('input', function () { cfg.lon = $('f-lon').value.trim(); save(); });
+    $('f-cd').addEventListener('change', function () { cfg.countdown = $('f-cd').checked; save(); tick(true); });
+    $('f-past').addEventListener('change', function () { cfg.past = $('f-past').checked; save(); tick(true); });
+    $('gpsBtn').addEventListener('click', function () {
+      var st = $('gpsStatus');
+      if (!navigator.geolocation) { st.textContent = 'This device cannot give its location. Type the coordinates instead.'; return; }
+      st.textContent = 'Finding this device\u2019s location\u2026';
+      navigator.geolocation.getCurrentPosition(function (p) {
+        cfg.lat = p.coords.latitude.toFixed(5); cfg.lon = p.coords.longitude.toFixed(5); save();
+        $('f-lat').value = cfg.lat; $('f-lon').value = cfg.lon;
+        st.textContent = 'Location set, accurate to about ' + Math.round(p.coords.accuracy) + ' m.';
+      }, function () { st.textContent = 'The location could not be found (permission refused or no signal). Type the coordinates instead.'; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+    });
+    $('linkBtn').addEventListener('click', function () {
+      var s = btoa(unescape(encodeURIComponent(JSON.stringify(cfg)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      var url = location.origin + location.pathname + '#s=' + s, st = $('linkStatus');
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { st.textContent = 'Link copied. Open it on the other device and it will be set up the same way.'; },
+        function () { st.textContent = url; });
+    });
+    $('resetBtn').addEventListener('click', function () { cfg = clone(DEF); save(); fillSettings(); applyTheme(); tick(true); });
+    $('setBtn').addEventListener('click', function () { fillSettings(); $('settings').hidden = false; });
+    $('doneBtn').addEventListener('click', function () { $('settings').hidden = true; EX = EX; tick(true); });
+    $('fsBtn').addEventListener('click', function () {
+      var d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else { var el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el); }
+    });
+  }
+
+  /* ---- Keep the screen on while the clock is showing ---- */
+  var lock = null;
+  function wake() { if (!('wakeLock' in navigator) || document.visibilityState !== 'visible') return; navigator.wakeLock.request('screen').then(function (l) { lock = l; }).catch(function () {}); }
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { wake(); tick(true); } });
+
+  applyTheme(); bindSettings();
+  if (!localStorage.getItem(KEY)) save();
+  rsAirLoad(function () { tick(true); });
+  setInterval(function () { rsAirLoad(function () { tick(true); }); }, 10 * 60000);
+  loop(); wake();
+})();
+</script>
+</body></html>

@@ -950,6 +950,13 @@ tr.r-calc td:first-child { border-left: 4px solid #6b4f8a; padding-left: 8px; }
 
   function render(R) {
     lastR = R;
+    if (window.parent !== window) {
+      try {
+        var pk = function (x) { return x && x.r ? { ms: x.r.ms, lat: x.lat, lon: x.lon, src: x.src || null } : null; };
+        window.parent.postMessage({ type: 'hanetz-explore', date: S.date, pin: S.pin, margin: S.margin, tz: R.tz, wx: R.wx || null,
+          spot: R.pin && R.pin.r ? { ms: R.pin.r.ms, lat: S.pin[0], lon: S.pin[1] } : null, town: pk(R.bestIn), beyond: pk(R.bestAll) }, location.origin);
+      } catch (e) {}
+    }
     var tz = R.tz, body = $('resBody'), rows = [];
     var ref = R.bestIn && R.bestIn.r ? R.bestIn.r.ms : null;
     function detail(x) {
