@@ -440,7 +440,9 @@
     ['Finding this device’s location…', 'מאתר את מיקום המכשיר…'], ['Location set, accurate to about {N} m.', 'המיקום הוגדר, בדיוק של כ-{1} מ׳.'],
     ['The location could not be found (permission refused or no signal). Type the coordinates instead.', 'לא ניתן היה לאתר את המיקום (ההרשאה נדחתה או שאין קליטה). הקלידו את הקואורדינטות במקום זה.'],
     ['Link copied. Open it on the other device and it will be set up the same way.', 'הקישור הועתק. פתחו אותו במכשיר השני והוא יוגדר באותה צורה.'],
-    ['@Full screen', 'מסך מלא'], ['@Show this line', 'הצגת השורה'], ['@Move up', 'הזזה למעלה'], ['@Move down', 'הזזה למטה'], ['@netz search', 'חיפוש נץ']
+    ['@Full screen', 'מסך מלא'], ['Inversion {N} s', 'היפוך {1} שנ׳'], ['· Inversion layer: {N} s', '· שכבת היפוך: {1} שנ׳'], ['Inversion layer', 'שכבת היפוך'],
+    ['The "Inversion" button adds', 'הכפתור "היפוך" מוסיף'], ['seconds', 'שניות'],
+    ['The netz time does not include an inversion layer. On a morning with one, tap "Inversion" at the top of the clock: every time on the board moves by this many seconds, and the bottom line says so. It turns itself off after that day\'s netz. Use a minus number to move the times earlier instead.', 'זמן הנץ אינו כולל שכבת היפוך. בבוקר שיש בו היפוך, לחצו על "היפוך" בראש השעון: כל הזמנים על הלוח זזים במספר השניות הזה, והשורה התחתונה מציינת זאת. הכפתור מתבטל מעצמו אחרי הנץ של אותו יום. מספר שלילי מקדים את הזמנים במקום זאת.'], ['@Show this line', 'הצגת השורה'], ['@Move up', 'הזזה למעלה'], ['@Move down', 'הזזה למטה'], ['@netz search', 'חיפוש נץ']
   ];
 
   /* ---------------- Engine ---------------- */

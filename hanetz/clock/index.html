@@ -31,6 +31,9 @@ button{font-family:var(--body)}
 .top .grow{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{background:none;border:1px solid var(--line);color:var(--muted);border-radius:10px;width:2.4em;height:2.4em;display:grid;place-items:center;cursor:pointer;font-size:1em;flex:none}
 .ib:hover{color:var(--fg);border-color:var(--muted)}
+.inv{flex:none;font:700 clamp(13px,1.9vw,17px) var(--body);padding:.55em .9em;border-radius:10px;border:2px solid var(--line);background:none;color:var(--muted);cursor:pointer;white-space:nowrap}
+.inv[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--btnfg)}
+.foot .invon{color:var(--accent);font-weight:700}
 .ib svg{width:1.25em;height:1.25em}
 /* ---- the board ---- */
 #board{flex:1;display:flex;flex-direction:column;justify-content:center;gap:0;padding:6px 0}
@@ -87,13 +90,14 @@ input[type=text].tm{width:9em}
 @media (max-width:520px){ .items td.u{display:none} .items td.m{width:6em} .grid2{grid-template-columns:1fr} }
 /* tablet in landscape: a bit less height per row so 7 fit comfortably */
 @media (orientation:landscape){ .row{font-size:min(8vw,calc(78vh / var(--n,7)))} }
-@media (max-width:600px){ .top .grow{white-space:normal;font-size:.85em;line-height:1.25} }
+@media (max-width:600px){ .top .grow{white-space:normal;font-size:.78em;line-height:1.2} .top{gap:8px} .row .tm,.row .cd{font-size:.84em} .row .cd{min-width:2.5em} .row .nm{font-size:.58em} }
 </style>
 </head><body>
 
 <div class="top">
   <span class="now" id="now">--:--:--</span>
   <span class="grow" id="date"></span>
+  <button class="inv" id="invBtn" type="button" aria-pressed="false">Inversion +15 s</button>
   <button class="ib" id="fsBtn" type="button" title="Full screen" aria-label="Full screen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
   <button class="ib" id="setBtn" type="button" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 </div>
@@ -134,6 +138,12 @@ input[type=text].tm{width:9em}
       <p class="note">Each line is shown that many minutes before netz. Decimals are fine: 2.5 means 2 minutes 30 seconds, 0.75 means 45 seconds. Untick a line to leave it out. Names can be changed.</p>
       <label class="opt"><input type="checkbox" id="f-cd"><span>Show a countdown to the next one<small>Next to the coming time, counting down to zero.</small></span></label>
       <label class="opt"><input type="checkbox" id="f-past"><span>Keep times that have passed on the screen<small>Shown faded. Untick to show only what is still coming.</small></span></label>
+    </div>
+
+    <h2>Inversion layer</h2>
+    <div class="card">
+      <label class="inl" style="font-size:17px;font-weight:500">The "Inversion" button adds <input type="number" class="sm" id="f-inv" min="-120" max="120" step="1"> seconds</label>
+      <p class="note">The netz time does not include an inversion layer. On a morning with one, tap "Inversion" at the top of the clock: every time on the board moves by this many seconds, and the bottom line says so. It turns itself off after that day's netz. Use a minus number to move the times earlier instead.</p>
     </div>
 
     <h2>Screen</h2>
@@ -387,7 +397,7 @@ input[type=text].tm{width:9em}
   }
 
   /* ---- Settings ---- */
-  var DEF = { src: 'rs-main', lat: '', lon: '', margin: 1000, manual: '', countdown: true, past: true, theme: 'navy', items: [
+  var DEF = { src: 'rs-main', lat: '', lon: '', margin: 1000, manual: '', countdown: true, past: true, theme: 'navy', invSec: 15, invDay: '', items: [
     { name: 'Brachos', min: 35, on: true }, { name: 'Kaddish', min: 25, on: true }, { name: 'Barchu', min: 10, on: true },
     { name: 'Shema', min: 5.5, on: true }, { name: 'V\u2019yatziv', min: 2.5, on: true }, { name: 'Tehillos', min: 0.75, on: true },
     { name: 'Netz', min: 0, on: true, netz: true }] };
@@ -403,6 +413,8 @@ input[type=text].tm{width:9em}
     if (isFinite(+c.margin)) d.margin = Math.max(0, Math.min(3000, +c.margin));
     if (typeof c.countdown === 'boolean') d.countdown = c.countdown;
     if (typeof c.past === 'boolean') d.past = c.past;
+    if (isFinite(+c.invSec)) d.invSec = Math.max(-120, Math.min(120, Math.round(+c.invSec)));
+    if (typeof c.invDay === 'string') d.invDay = c.invDay;
     if (Array.isArray(c.items) && c.items.length) d.items = c.items.filter(function (x) { return x && typeof x.name === 'string'; }).map(function (x) { return { name: x.name.slice(0, 40), min: Math.max(0, Math.min(180, +x.min || 0)), on: x.on !== false, netz: !!x.netz }; });
     if (!d.items.some(function (x) { return x.netz; })) d.items.push({ name: 'Netz', min: 0, on: true, netz: true });
     if (['rs-main', 'rs-second', 'spot', 'town', 'beyond', 'manual'].indexOf(d.src) < 0) d.src = 'rs-main';
@@ -489,7 +501,7 @@ input[type=text].tm{width:9em}
   }
 
   /* ---- Drawing ---- */
-  var lastSig = '', lastDay = null;
+  var lastSig = '', lastDay = null, curDay = null;
   function srcLabel() {
     return { 'rs-main': 'Netz: Ramat Shlomo, within 1 km of the neighborhood', 'rs-second': 'Netz: Ramat Shlomo, second zman', spot: 'Netz: visible at the shul',
       town: 'Netz: earliest in the town', beyond: 'Netz: earliest up to ' + cfg.margin + ' m beyond the town', manual: 'Netz: typed in by hand' }[cfg.src];
@@ -507,6 +519,9 @@ input[type=text].tm{width:9em}
       $('src').textContent = srcLabel(); $('upd').textContent = '';
       return;
     }
+    var invOn = cfg.invDay === day && cfg.invSec !== 0; curDay = day;
+    if (invOn) n = Object.assign({}, n, { ms: n.ms + cfg.invSec * 1000 });
+    var ib = $('invBtn'); ib.setAttribute('aria-pressed', invOn ? 'true' : 'false'); ib.textContent = 'Inversion ' + (cfg.invSec >= 0 ? '+' : '\u2212') + Math.abs(cfg.invSec) + ' s';
     var rows = cfg.items.map(function (it, i) { return { i: i, it: it, ms: n.ms - Math.round(it.min * 60) * 1000 }; }).filter(function (r) { return r.it.on; });
     rows.sort(function (a, b) { return a.ms - b.ms || a.i - b.i; });
     var nextIdx = -1; for (var k = 0; k < rows.length; k++) if (rows[k].ms > now) { nextIdx = k; break; }
@@ -535,7 +550,8 @@ input[type=text].tm{width:9em}
     else if (n.note === 'manual') u = 'Set by hand';
     if (n.at) u += ', checked ' + hms(n.at, z).slice(0, 5);
     else if (n.note === 'forecast' && RSAIR.at) u += ', updated ' + hms(RSAIR.at, z).slice(0, 5);
-    $('upd').textContent = u;
+    var updEl = $('upd'); updEl.textContent = u;
+    if (invOn) { var sp = document.createElement('span'); sp.className = 'invon'; sp.textContent = ' \u00b7 Inversion layer: ' + (cfg.invSec >= 0 ? '+' : '\u2212') + Math.abs(cfg.invSec) + ' s'; updEl.appendChild(sp); }
     lastDay = day;
   }
   var origLoad = rsAirLoad;
@@ -548,7 +564,7 @@ input[type=text].tm{width:9em}
     document.querySelectorAll('input[name=src]').forEach(function (r) { r.checked = r.value === cfg.src; });
     document.querySelectorAll('input[name=theme]').forEach(function (r) { r.checked = r.value === cfg.theme; });
     $('f-margin').value = cfg.margin; $('f-manual').value = cfg.manual; $('f-lat').value = cfg.lat; $('f-lon').value = cfg.lon;
-    $('f-cd').checked = cfg.countdown; $('f-past').checked = cfg.past;
+    $('f-cd').checked = cfg.countdown; $('f-past').checked = cfg.past; $('f-inv').value = cfg.invSec;
     drawItems();
   }
   function drawItems() {
@@ -598,6 +614,8 @@ input[type=text].tm{width:9em}
     $('resetBtn').addEventListener('click', function () { cfg = clone(DEF); save(); fillSettings(); applyTheme(); tick(true); });
     $('setBtn').addEventListener('click', function () { fillSettings(); $('settings').hidden = false; });
     $('doneBtn').addEventListener('click', function () { $('settings').hidden = true; EX = EX; tick(true); });
+    $('invBtn').addEventListener('click', function () { if (!curDay) return; cfg.invDay = cfg.invDay === curDay ? '' : curDay; save(); tick(true); });
+    $('f-inv').addEventListener('input', function () { var v = Math.round(+$('f-inv').value); if (isFinite(v) && v >= -120 && v <= 120) { cfg.invSec = v; save(); tick(true); } });
     $('fsBtn').addEventListener('click', function () {
       var d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
       else { var el = d.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || function () {}).call(el); }
