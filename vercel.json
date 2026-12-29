@@ -135,5 +135,62 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "netz.laivyhart.com"
+        }
+      ],
+      "destination": "/hanetz/clock/",
+      "permanent": false
+    },
+    {
+      "source": "/hanetz/clock",
+      "has": [
+        {
+          "type": "host",
+          "value": "laivyhart.com"
+        }
+      ],
+      "destination": "https://netz.laivyhart.com/hanetz/clock/",
+      "permanent": false
+    },
+    {
+      "source": "/hanetz/clock/",
+      "has": [
+        {
+          "type": "host",
+          "value": "laivyhart.com"
+        }
+      ],
+      "destination": "https://netz.laivyhart.com/hanetz/clock/",
+      "permanent": false
+    },
+    {
+      "source": "/hanetz/clock",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.laivyhart.com"
+        }
+      ],
+      "destination": "https://netz.laivyhart.com/hanetz/clock/",
+      "permanent": false
+    },
+    {
+      "source": "/hanetz/clock/",
+      "has": [
+        {
+          "type": "host",
+          "value": "www.laivyhart.com"
+        }
+      ],
+      "destination": "https://netz.laivyhart.com/hanetz/clock/",
+      "permanent": false
+    }
   ]
 }

@@ -131,7 +131,7 @@ input[type=text].tm{width:9em}
     <h2>What to show</h2>
     <div class="card">
       <table class="items" id="items"><thead><tr><td class="c">Show</td><td>Name</td><td class="m">Minutes before netz</td><td class="u"></td><td class="mv"></td></tr></thead><tbody></tbody></table>
-      <p class="note">Each line is shown that many minutes before netz. Decimals are fine: 2.5 means 2 minutes 30 seconds. Untick a line to leave it out. Names can be changed.</p>
+      <p class="note">Each line is shown that many minutes before netz. Decimals are fine: 2.5 means 2 minutes 30 seconds, 0.75 means 45 seconds. Untick a line to leave it out. Names can be changed.</p>
       <label class="opt"><input type="checkbox" id="f-cd"><span>Show a countdown to the next one<small>Next to the coming time, counting down to zero.</small></span></label>
       <label class="opt"><input type="checkbox" id="f-past"><span>Keep times that have passed on the screen<small>Shown faded. Untick to show only what is still coming.</small></span></label>
     </div>
@@ -388,8 +388,8 @@ input[type=text].tm{width:9em}
 
   /* ---- Settings ---- */
   var DEF = { src: 'rs-main', lat: '', lon: '', margin: 1000, manual: '', countdown: true, past: true, theme: 'navy', items: [
-    { name: 'Brachos', min: 35, on: true }, { name: 'Kaddish', min: 11, on: true }, { name: 'Barchu', min: 10.5, on: true },
-    { name: 'Shema', min: 7, on: true }, { name: 'V\u2019yatziv', min: 3, on: true }, { name: 'Tehillos', min: 1, on: true },
+    { name: 'Brachos', min: 35, on: true }, { name: 'Kaddish', min: 25, on: true }, { name: 'Barchu', min: 10, on: true },
+    { name: 'Shema', min: 5.5, on: true }, { name: 'V\u2019yatziv', min: 2.5, on: true }, { name: 'Tehillos', min: 0.75, on: true },
     { name: 'Netz', min: 0, on: true, netz: true }] };
   var KEY = 'hanetz-clock';
   function clone(o) { return JSON.parse(JSON.stringify(o)); }
@@ -556,7 +556,7 @@ input[type=text].tm{width:9em}
     cfg.items.forEach(function (it, i) {
       var tr = document.createElement('tr');
       tr.innerHTML = '<td class="c"><input type="checkbox" aria-label="Show this line"></td><td><input type="text" aria-label="Name" maxlength="40"></td>' +
-        '<td class="m"><input type="number" class="sm" min="0" max="180" step="0.5" aria-label="Minutes before netz"></td><td class="u"></td>' +
+        '<td class="m"><input type="number" class="sm" min="0" max="180" step="any" aria-label="Minutes before netz"></td><td class="u"></td>' +
         '<td class="mv"><button type="button" aria-label="Move up">\u2191</button> <button type="button" aria-label="Move down">\u2193</button></td>';
       var ins = tr.querySelectorAll('input'), bt = tr.querySelectorAll('button');
       ins[0].checked = it.on; ins[1].value = it.name; ins[2].value = it.min;

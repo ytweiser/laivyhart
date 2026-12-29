@@ -431,7 +431,7 @@
     ['Needed only for the three choices that use the shul\'s location. Stand in the shul when pressing the button, or type the coordinates (from Google Maps: press and hold on the spot).', 'נדרש רק לשלוש האפשרויות שמשתמשות במיקום בית הכנסת. עמדו בבית הכנסת כשלוחצים על הכפתור, או הקלידו את הקואורדינטות (ממפות Google: לחיצה ארוכה על המקום).'],
     ['What to show', 'מה להציג'], ['Show', 'הצגה'], ['Name', 'שם'], ['Minutes before netz', 'דקות לפני הנץ'],
     ['{N} min {N} s before', '{1} דק׳ {2} שנ׳ לפני'], ['the netz itself', 'הנץ עצמו'],
-    ['Each line is shown that many minutes before netz. Decimals are fine: 2.5 means 2 minutes 30 seconds. Untick a line to leave it out. Names can be changed.', 'כל שורה מוצגת כמספר הדקות הזה לפני הנץ. אפשר שברים: 2.5 פירושו 2 דקות ו-30 שניות. בטלו סימון של שורה כדי להשמיט אותה. אפשר לשנות את השמות.'],
+    ['Each line is shown that many minutes before netz. Decimals are fine: 2.5 means 2 minutes 30 seconds, 0.75 means 45 seconds. Untick a line to leave it out. Names can be changed.', 'כל שורה מוצגת כמספר הדקות הזה לפני הנץ. אפשר שברים: 2.5 פירושו 2 דקות ו-30 שניות, 0.75 פירושו 45 שניות. בטלו סימון של שורה כדי להשמיט אותה. אפשר לשנות את השמות.'],
     ['Show a countdown to the next one', 'הצגת ספירה לאחור לשורה הבאה'], ['Next to the coming time, counting down to zero.', 'ליד הזמן הקרוב, סופרת לאחור עד אפס.'],
     ['Keep times that have passed on the screen', 'השארת זמנים שעברו על המסך'], ['Shown faded. Untick to show only what is still coming.', 'מוצגים בצבע חלש. בטלו את הסימון כדי להציג רק את מה שעוד לא הגיע.'],
     ['Screen', 'מסך'], ['White on navy', 'לבן על כחול כהה'], ['White on black', 'לבן על שחור'], ['Black on white', 'שחור על לבן'],
