@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0b1a36"/>
+      <stop offset="0.55" stop-color="#1c3f86"/>
+      <stop offset="0.78" stop-color="#e98a3c"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="256" cy="318" r="190" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffd23f" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd23f" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="256" cy="318" r="190" fill="url(#glow)"/>
+  <g stroke="#ffd23f" stroke-width="16" stroke-linecap="round">
+    <line x1="256" y1="150" x2="256" y2="112"/>
+    <line x1="170" y1="178" x2="148" y2="146"/>
+    <line x1="342" y1="178" x2="364" y2="146"/>
+    <line x1="114" y1="242" x2="80" y2="224"/>
+    <line x1="398" y1="242" x2="432" y2="224"/>
+  </g>
+  <circle cx="256" cy="318" r="104" fill="#ffd23f"/>
+  <path d="M0 330 L92 262 L150 300 L214 236 L262 286 L318 230 L392 300 L446 268 L512 312 L512 512 L0 512 Z" fill="#163a78"/>
+  <path d="M0 382 L70 336 L132 364 L196 318 L256 352 L322 310 L384 350 L452 322 L512 350 L512 512 L0 512 Z" fill="#0b1a36"/>
+</svg>

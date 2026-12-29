@@ -1,0 +1,19 @@
+{
+  "name": "Netz clock",
+  "short_name": "Netz clock",
+  "description": "Netz clock for the amud: each part of davening with its time and a countdown to netz.",
+  "start_url": "/hanetz/clock/",
+  "scope": "/hanetz/clock/",
+  "id": "/hanetz/clock/",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "any",
+  "background_color": "#0b1a36",
+  "theme_color": "#0b1a36",
+  "icons": [
+    { "src": "/hanetz/clock/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/hanetz/clock/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/hanetz/clock/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/hanetz/clock/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
