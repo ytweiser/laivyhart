@@ -36,6 +36,14 @@
       "destination": "/hanetz/clock/index.html"
     },
     {
+      "source": "/hanetz/week",
+      "destination": "/hanetz/week/index.html"
+    },
+    {
+      "source": "/hanetz/week/",
+      "destination": "/hanetz/week/index.html"
+    },
+    {
       "source": "/hanetz/guide",
       "destination": "/hanetz/guide/index.html"
     },

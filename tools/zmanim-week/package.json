@@ -1,0 +1,7 @@
+{
+  "name": "zmanim-week",
+  "private": true,
+  "type": "module",
+  "description": "Builds the weekly netz zmanim sheet for shul (docx) and the data for laivyhart.com/hanetz/week",
+  "dependencies": { "@hebcal/core": "^5.4.0", "jszip": "^3.10.1" }
+}
