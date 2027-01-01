@@ -29,7 +29,7 @@ h1{font-size:clamp(24px,4vw,34px);font-weight:800;margin:4px 0 4px;letter-spacin
 table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 th{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:start;padding:2px 4px 4px;border-bottom:2px solid var(--line)}
 td{padding:6px 4px;border-bottom:1px solid var(--line);font-size:17px}
-td.l{font-weight:500}
+td.l{font-weight:500;white-space:nowrap}
 td.p,td.n{font-weight:500;white-space:nowrap}
 td.d{white-space:nowrap;font-weight:700;font-size:15px}
 tr.netz td{font-weight:800;font-size:19px;border-bottom:none}
@@ -37,26 +37,42 @@ tr.netz td{font-weight:800;font-size:19px;border-bottom:none}
 .later{color:var(--later)}
 .earlier{color:var(--earlier)}
 .air{font-size:13px;color:var(--muted);margin-top:6px}
+table.wx{margin-top:10px}
+table.wx td{font-size:15px;padding:4px}
+table.wx td.chg{font-weight:800;color:var(--accent)}
+.why{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.45}
+.why.later{background:#fdebee;border:2px solid #f3b4c0}
+.why.earlier{background:#e7f6ec;border:2px solid #a9dcb9}
+.why .wh{font-weight:800;margin-bottom:4px}
+.why p{margin:4px 0}
 .box{border:2px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:22px;font-size:15px;color:#2b2f36}
 .box h2{font-size:17px;margin:0 0 6px}
 .box p{margin:6px 0}
+table.wk{width:100%;max-width:760px;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.wk th{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:start;padding:6px 10px;border-bottom:2px solid var(--fg)}
+table.wk th.c,table.wk td.c{text-align:center}
+table.wk td{padding:12px 10px;border-bottom:1px solid var(--line);font-size:clamp(18px,2.6vw,24px)}
+table.wk td.day{white-space:nowrap}
+table.wk .dn{font-weight:800;margin-inline-end:10px}
+table.wk .dd{color:var(--muted);font-weight:500}
+table.wk td.t{font-weight:500}
+table.wk td.d{font-weight:800;white-space:nowrap}
+table.wk tr.shab td{background:var(--soft)}
+table.wk tr.today td{background:var(--today)}
+table.wk .tag{margin-inline-start:10px;vertical-align:middle}
+table.wk tr.whyrow td{padding:4px 10px 12px;font-size:15px;border-bottom:1px solid var(--line)}
+table.wk tr.whyrow.later td{color:#7a0019}
+table.wk tr.whyrow.earlier td{color:#00502a}
 .msg{padding:30px;text-align:center;color:var(--muted)}
 #hz-langbar{max-width:1100px!important}
 @media print{ #hz-langbar,nav{display:none} body{padding:0} }
 </style>
 </head><body>
 <div class="wrap">
-<nav><a href="/hanetz">Netz calculator</a> · <a href="/hanetz/map">Netz map</a> · <a href="https://netz.laivyhart.com">Netz clock</a></nav>
-<h1>This week's netz zmanim: printed and now</h1>
-<p class="lede">Each day shows the time printed on the sheet in shul and the time the calculator gives now, with the latest weather forecast. If they differ, the last column says by how much. The times are the calculator's netz (within 1 km of the neighborhood), first sliver, no margin.</p>
+<h1>This week's netz: printed and now</h1>
+<p class="lede">Netz printed on the sheet in shul, and netz now with the latest weather forecast.</p>
 <div class="meta" id="meta"></div>
-<div class="grid" id="grid"><div class="msg">Loading the printed sheet…</div></div>
-<div class="box">
-  <h2>How to read this</h2>
-  <p><b>Printed</b> is what the sheet says. It was worked out from the weather forecast on the night it was made.</p>
-  <p><b>Now</b> is the calculator's time with the newest forecast for that morning. It is the same number the calculator page shows for that day.</p>
-  <p><b>Difference:</b> "same" means the sheet is right to the second. Red means the real time is later than printed, green means earlier. Once a morning has passed, "now" uses the last forecast for that morning.</p>
-</div>
+<div id="grid"><div class="msg">Loading the printed sheet…</div></div>
 </div>
 <script>
 
@@ -286,6 +302,31 @@ tr.netz td{font-weight:800;font-size:19px;border-bottom:none}
     var w = rsAirAt(r0.ms); if (!w) return { ms: r0.ms, air: null };
     var r = rsRise(NETZ.main, s, w[1] * Math.exp(-(r0.g - 810) / 8434), w[0]); return { ms: r.ms, air: w };
   }
+  function netzWith(s, T, P) {
+    var r0 = rsRise(NETZ.main, s, 926, 12); if (!r0) return null;
+    return rsRise(NETZ.main, s, P * Math.exp(-(r0.g - 810) / 8434), T).ms;
+  }
+  function secs(ms) { return Math.round(ms / 1000); }
+  function sTxt(n) { var a = Math.abs(n); return a + (a === 1 ? ' second' : ' seconds'); }
+  /* Why the time moved: split the change into (1) the calculator itself, (2) temperature, (3) pressure, (4) rounding. */
+  function explain(d, now) {
+    var out = [], printed = secs(d.netzMs), total = secs(now.ms) - printed;
+    if (!total) return null;
+    var pa = d.air, na = now.air;
+    if (!pa || !na) {
+      out.push(!pa ? 'The sheet was printed with standard air (no forecast reached this morning then); now there is a forecast for it.' : 'There is no forecast for this morning now, so "now" uses standard air.');
+      return { total: total, lines: out };
+    }
+    var a = netzWith(d.date, pa[0], pa[1]), b = netzWith(d.date, na[0], pa[1]), c = netzWith(d.date, na[0], na[1]);
+    var calc = secs(a) - printed, tEff = secs(b) - secs(a), pEff = secs(c) - secs(b);
+    if (calc) out.push('The calculator itself now gives ' + sTxt(calc) + (calc > 0 ? ' later' : ' earlier') + ' for the same weather, so its data or rules were updated after the sheet was printed.');
+    if (na[0] !== pa[0]) out.push('The forecast temperature for sunrise changed from ' + pa[0].toFixed(1) + '°C to ' + na[0].toFixed(1) + '°C. ' + (na[0] > pa[0] ? 'Warmer air bends the light a little less' : 'Colder air bends the light a little more') + ', so the sun is seen ' + (tEff ? sTxt(tEff) + (tEff > 0 ? ' later.' : ' earlier.') : 'at almost the same moment (less than a second).'));
+    if (na[1] !== pa[1]) out.push('The forecast air pressure changed from ' + Math.round(pa[1]) + ' to ' + Math.round(na[1]) + ' hPa. ' + (na[1] < pa[1] ? 'Thinner air bends the light a little less' : 'Denser air bends the light a little more') + ', so the sun is seen ' + (pEff ? sTxt(pEff) + (pEff > 0 ? ' later.' : ' earlier.') : 'at almost the same moment (less than a second).'));
+    var rest = total - calc - tEff - pEff;
+    if (rest) out.push('The remaining ' + sTxt(rest) + ' is rounding: each effect is a fraction of a second that tips the time to the next whole second.');
+    if (!out.length) out.push('The change is a fraction of a second that tipped the time to the next whole second.');
+    return { total: total, lines: out };
+  }
   function hms(ms) { var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; }); return (+p.hour) + ':' + p.minute + ':' + p.second; }
   function todayIL() { return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
   function stamp(iso) { var d = new Date(iso); return new Intl.DateTimeFormat('en-GB', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(d); }
@@ -297,35 +338,31 @@ tr.netz td{font-weight:800;font-size:19px;border-bottom:none}
   var DATA = null;
   function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
   var fcState = 'wait';
+  var WDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Shabbos'];
   function draw() {
     if (!DATA) return;
     var today = todayIL(), grid = $('grid'); grid.innerHTML = '';
+    var t = el('table', 'wk'), hr = el('tr');
+    ['Day', 'Printed', 'Now', 'Discrepancy'].forEach(function (h, i) { var th = el('th', i ? 'c' : null, h); hr.appendChild(th); });
+    t.appendChild(hr);
     DATA.days.forEach(function (d) {
       var now = fcState === 'wait' ? null : netzNow(d.date), nowMs = now ? Math.round(now.ms / 1000) * 1000 : null;
-      var card = el('section', 'day' + (d.date === today ? ' today' : '') + (d.shabbos ? ' shab' : ''));
-      var dh = el('div', 'dh'); var dt = el('div', 'dt'); dt.textContent = d.title; dt.lang = 'he'; dt.dir = 'rtl'; dh.appendChild(dt);
-      if (d.date === today) dh.appendChild(el('span', 'tag', 'Today'));
-      card.appendChild(dh);
-      var ds = el('div', 'ds'); ds.textContent = d.sub; ds.lang = 'he'; ds.dir = 'rtl'; card.appendChild(ds);
-      var t = el('table'), hr = el('tr');
-      ['', 'Printed', 'Now', 'Difference'].forEach(function (h) { hr.appendChild(el('th', null, h)); });
-      t.appendChild(hr);
-      d.rows.forEach(function (r) {
-        var tr = el('tr', r.min === 0 ? 'netz' : '');
-        var l = el('td', 'l', r.label); l.lang = 'he'; l.dir = 'rtl'; tr.appendChild(l);
-        tr.appendChild(el('td', 'p', r.time));
-        var nm = nowMs != null ? nowMs - Math.round(r.min * 60) * 1000 : null;
-        tr.appendChild(el('td', 'n', nm != null ? hms(nm) : '\u2026'));
-        var df = nm != null ? diffTxt(Math.round((nm - r.ms) / 1000)) : ['', ''];
-        tr.appendChild(el('td', 'd ' + df[1], df[0]));
-        t.appendChild(tr);
-      });
-      card.appendChild(t);
-      var a = el('div', 'air');
-      a.textContent = 'Printed with ' + (d.air ? d.air[0].toFixed(1) + '°C, ' + Math.round(d.air[1]) + ' hPa' : 'standard air') + '. Now: ' + (fcState === 'wait' ? 'loading the forecast…' : now && now.air ? now.air[0].toFixed(1) + '°C, ' + Math.round(now.air[1]) + ' hPa.' : fcState === 'fail' ? 'the weather forecast could not be reached, so this is standard air. Reload to try again.' : 'no forecast for this morning, standard air.');
-      card.appendChild(a);
-      grid.appendChild(card);
+      var dd = ymd(d.date), dow = new Date(Date.UTC(dd[0], dd[1] - 1, dd[2])).getUTCDay();
+      var tr = el('tr', (d.date === today ? 'today' : '') + (d.shabbos ? ' shab' : ''));
+      var c0 = el('td', 'day'); c0.appendChild(el('span', 'dn', WDAY[dow]));
+      c0.appendChild(el('span', 'dd', dd[2] + '.' + (dd[1] < 10 ? '0' : '') + dd[1]));
+      if (d.date === today) c0.appendChild(el('span', 'tag', 'Today'));
+      tr.appendChild(c0);
+      tr.appendChild(el('td', 'c t', hms(d.netzMs)));
+      tr.appendChild(el('td', 'c t', nowMs != null ? hms(nowMs) : '\u2026'));
+      var diff = nowMs != null ? Math.round((nowMs - d.netzMs) / 1000) : null, df = diff != null ? diffTxt(diff) : ['', ''];
+      tr.appendChild(el('td', 'c d ' + df[1], df[0]));
+      t.appendChild(tr);
+      var ex = now && fcState === 'ok' && diff ? explain(d, now) : null;
+      if (ex) { var wr = el('tr', 'whyrow ' + df[1]), wc = el('td', 'why'); wc.colSpan = 4; wc.textContent = ex.lines.join(' '); wr.appendChild(wc); t.appendChild(wr); }
     });
+    grid.appendChild(t);
+    if (fcState === 'fail') grid.appendChild(el('div', 'air', 'The weather forecast could not be reached, so "now" is standard air. Reload to try again.'));
     var m = $('meta'); m.innerHTML = '';
     var s1 = el('span'); s1.appendChild(document.createTextNode('Sheet printed: ')); s1.appendChild(el('b', null, stamp(DATA.printedAt))); m.appendChild(s1);
     var s2 = el('span'); s2.appendChild(document.createTextNode('Now checked: ')); s2.appendChild(el('b', null, RSAIR.at ? stamp(new Date(RSAIR.at).toISOString()) : 'loading the forecast…')); m.appendChild(s2);

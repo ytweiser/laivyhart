@@ -47,7 +47,7 @@ details summary{cursor:pointer;font-weight:500}
 </style><script src="/hanetz/i18n.js" defer></script>
 </head><body>
 <div class="wrap">
-<header class="full"><h1>Netz, day by day</h1><span class="tag">Ramat Shlomo &middot; <a href="/hanetz" id="calcTop">netz calculator</a> &middot; <a href="/hanetz/shkia">shkia</a> &middot; <a href="/hanetz/explore">explore any town</a></span></header>
+<header class="full"><h1>Netz, day by day</h1><span class="tag">Ramat Shlomo</span></header>
 
 <section class="panel">
   <h2>Pick a day</h2>
@@ -411,7 +411,7 @@ function show(n){var out=document.getElementById('out'),oor=document.getElementB
  document.getElementById('over').textContent='ground '+km(a.dist)+' away';
  document.getElementById('t2').textContent=tm(b.ms);
  document.getElementById('l2').innerHTML='<b>'+dur(e)+(e>=0?' after':' before')+'</b> the netz. '+(b.pt?'Point '+b.pt:'Area '+BN(b.a))+', <span class="mono">'+bt+'</span> (ground '+b.g+' m) &middot; <a href="https://www.google.com/maps?q='+bt.replace(' ','')+'" target="_blank" rel="noopener">open in Google Maps</a>. Sun appears at azimuth '+b.az.toFixed(1)+'°, skyline '+sky(b.horizon)+', '+km(b.dist)+' away.';
- var href='/hanetz?date='+iso(n);document.getElementById('calc').href=href;document.getElementById('calcTop').href=href;
+ var href='/hanetz?date='+iso(n);document.getElementById('calc').href=href;var ct=document.getElementById('calcTop');if(ct)ct.href=href;
  var x=mx(a.lon),y=my(a.lat);mk.setAttribute('d',tri(x,y,34));line(x,y,a.az,ray,3000);
  var x2=mx(b.lon),y2=my(b.lat);mk2.setAttribute('cx',x2);mk2.setAttribute('cy',y2);line(x2,y2,b.az,ray2,3000);svg.appendChild(mk2);svg.appendChild(mk);
  [sb,sb2].forEach(function(t){Array.prototype.forEach.call(t.children,function(tr){tr.className=(n>=+tr.dataset.from&&n<=+tr.dataset.to)?'now':'';});});

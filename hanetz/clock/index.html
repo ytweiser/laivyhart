@@ -92,7 +92,7 @@ input[type=text].tm{width:9em}
 @media (orientation:landscape){ .row{font-size:min(8vw,calc(78vh / var(--n,7)))} }
 @media (max-width:600px){ .top .grow{white-space:normal;font-size:.78em;line-height:1.2} .top{gap:8px} .row .tm,.row .cd{font-size:.84em} .row .cd{min-width:2.5em} .row .nm{font-size:.58em} }
 </style>
-</head><body>
+</head><body data-nonav>
 
 <div class="top">
   <span class="now" id="now">--:--:--</span>
@@ -156,6 +156,7 @@ input[type=text].tm{width:9em}
     <h2>Other devices</h2>
     <div class="card">
       <div class="row-btns" style="margin-top:0"><button class="btn" id="linkBtn" type="button">Copy a link with these settings</button><button class="btn" id="resetBtn" type="button">Reset everything</button></div>
+      <h3 style="margin-top:22px">Other netz pages</h3><div id="navSlot"></div>
       <div class="status" id="linkStatus"></div>
     </div>
   </div>
@@ -634,4 +635,5 @@ input[type=text].tm{width:9em}
   loop(); wake();
 })();
 </script>
+<script>window.addEventListener("load",function(){var s=document.getElementById("navSlot");if(s&&window.HanetzNav)s.appendChild(window.HanetzNav());});</script>
 </body></html>

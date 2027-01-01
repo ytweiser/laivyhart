@@ -96,7 +96,7 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
 <div class="wrap">
   <header>
     <h1>Hanetz Jerusalem <span>visible sunrise, every variable adjustable</span></h1>
-    <div class="tag">Phase 2: terrain skyline &middot; <a href="/hanetz/map" id="mapTop">netz map and schedule</a> &middot; <a href="/hanetz/shkia">shkia</a> &middot; <a href="/hanetz/explore">explore any town</a></div>
+    <div class="tag">Phase 2: terrain skyline</div>
   </header>
 
   <div class="col-main">
@@ -626,7 +626,7 @@ textarea { width: 100%; font: 12px var(--mono); border: 1px solid var(--line); b
       txt += link;
     }
     el.innerHTML = txt;
-    document.getElementById('mapTop').href = mapHref();
+    var mt = document.getElementById('mapTop'); if (mt) mt.href = mapHref();
   }
   function fieldEl(k) { return document.querySelector('.field[data-key="' + k + '"]'); }
   function inputEl(k) { return document.getElementById('f-' + k); }
